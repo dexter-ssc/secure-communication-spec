@@ -8,13 +8,14 @@ start-up.
 
 | Parameter | Default | Bounds | Description |
 |-----------|---------|--------|-------------|
+| `server_id` | — (required) | 1–255 printable ASCII | Deployment identity bound into every handshake and envelope. Use the API origin, e.g. `https://api.example.com`. Clients must use the same value. |
 | `base_path` | `/dssc/v1` | path | Where the handshake and close endpoints are mounted. |
 | `session_ttl` | 900 s | 60 – 86400 s | Session lifetime. Shorter is safer; clients renew transparently. |
 | `rotation_interval` | 300 s | 60 – 86400 s, ≤ `session_ttl` | Traffic-key epoch length. |
 | `replay_window` | 60 s | 5 – 300 s | Allowed timestamp difference; replay cache retention is twice this value. |
 | `max_plaintext` | 1 MiB | 1 KiB – 16 MiB | Largest body per message, both directions. |
 | `max_messages_per_session` | 1,000,000 | ≤ 2^24 | Messages per session before the client must renew. |
-| `handshake_rate_limit` | 30 / minute per subject | > 0 | Per unauthenticated client IP when anonymous sessions are allowed. |
+| `handshake_rate_limit` | 30 / minute per subject, 120 / minute per client address | > 0 | Section 8.3 steps 1 and 11. |
 | `signing_key` | — (required) | PKCS#8 P-256 private key | Loaded from a secret manager, KMS, HSM or protected file. Never from source code. |
 | `signing_key_id` | — (required) | identifier | Published to clients together with the public key. |
 | `store_wrapping_key` | — | 32 bytes | Required when the session store is outside the process. |
@@ -41,6 +42,8 @@ clients:
 |-----------|---------|-------------|
 | `base_url` | — (required) | API origin, e.g. `https://api.example.com`. |
 | `client_id` | — (required) | Registered client identifier. |
+| `server_id` | origin of `base_url` | Must equal the server's `server_id`. |
+| `expected_subject` | none | When set, the handshake fails with `DSSC_SUBJECT_MISMATCH` unless the session is bound to this user ID. |
 | `server_keys` | — (required) | Map of `signing_key_id` → base64url uncompressed P-256 public key. |
 | `base_path` | `/dssc/v1` | Must match the server. |
 | `replay_window` | 60 s | Response freshness window. |

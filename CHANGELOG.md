@@ -22,3 +22,17 @@ repository uses [Semantic Versioning](https://semver.org/).
   verifier.
 - Design decisions, threat model, browser security notes, diagrams,
   lifecycles, compatibility rules, error-code guide, wire examples and FAQ.
+- `server_id` bound into the transcript and every AAD; signed `subject_hash`
+  in the handshake response; `DSSC_SUBJECT_MISMATCH` and
+  `DSSC_RESPONSE_STALE` client codes.
+- Automatic retries limited to idempotent methods and server-sent retryable
+  codes; protocol errors are accepted only with the HTTP status of section 20.
+- HTTP binding rules: request form selection, header-form requests with empty
+  bodies, method-override rejection, empty-query targets, header-form
+  responses for `HEAD`, `204`, `205` and `304`, redirects.
+- Session record integrity in external stores; replay cache scope; client
+  per-key seal counting.
+- Version checked before the remaining structure; integers accepted by IEEE
+  754 value; last-occurrence rule for duplicate members; compact
+  serialization.
+- `http.json` vectors.

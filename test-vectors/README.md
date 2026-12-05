@@ -18,6 +18,7 @@ base64url on the wire (public keys, nonces, IDs, signatures, ciphertext).
 | `handshake_client.json` | Client processing of handshake responses: signature, pinned keys, bounds, malformed input | All SDKs (client role) |
 | `envelopes.json` | Deterministic sealing: traffic key, AAD bytes, ciphertext and the HTTP form | All SDKs |
 | `receive.json` | Validation order and error codes for server (requests) and client (responses) | Server and client roles |
+| `http.json` | HTTP binding: request form selection, method-override rejection, empty-query targets, expected response form, automatic-retry permission | Server and client roles |
 
 ## How to run them
 
@@ -49,6 +50,7 @@ Each case contains:
   "transport": "body | header",
   "context": {
     "receiver": "server | client",
+    "server_id": "https://api.example.com",
     "now": 1764930042,
     "replay_window": 60,
     "max_plaintext": 1048576,
@@ -69,8 +71,21 @@ For the client, `sessions` contains exactly one session: the one used for the
 request. The harness must reproduce the exact error code; a different code for
 a failing case is a test failure, because codes encode the validation order.
 
-Step 8 of the validation order (subject, client and origin binding) depends on
-application context and is tested in each SDK's own integration tests.
+Step 10 of the validation order (subject, client and origin binding) depends
+on application context and is tested in each SDK's own integration tests.
+
+### `http.json`
+
+`server` cases give a receiver context (without `method`/`target`) and a raw
+request `{method, target, headers, body}`; the harness runs form selection
+(section 13.1) and then the normal validation. `client` cases give a context
+and a raw response `{request_method, status, headers, body}`; for failures,
+`auto_retry` states whether section 17.3 permits an automatic retry.
+
+### Serialized forms
+
+`http_body` and `dssc_envelope_header` in `envelopes.json` show one valid
+compact serialization. Compare parsed fields, not bytes.
 
 ## Stability
 

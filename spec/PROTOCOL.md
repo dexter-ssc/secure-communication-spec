@@ -115,6 +115,16 @@ Clients do **not** hold long-term keys: a browser cannot keep a secret from its
 own user, so client identity is established by the application's
 authentication (section 7), not by a client key.
 
+Pinning is only as strong as the delivery of the pinned keys. A browser client
+receives its pinned keys inside the application's JavaScript. If that code is
+delivered through the same intermediary that DSSC/1 is meant to protect
+against, an *active* intermediary can replace the pinned keys, and the
+protection against it reduces to the protection against a passive one.
+Deployments that need protection from an active intermediary MUST deliver the
+client code and its pinned keys over a path that intermediary cannot modify
+(for example a different origin or CDN, with Subresource Integrity), or use
+non-browser clients that ship pinned keys with the application binary.
+
 ## 3. Cryptographic primitives
 
 DSSC/1 uses exactly one cipher suite, identified by the string
@@ -176,10 +186,12 @@ All labels in this document are ASCII.
 
 * JSON documents MUST be UTF-8 encoded (RFC 8259).
 * Senders MUST encode integer fields as JSON numbers without fraction or
-  exponent. Receivers MUST reject integer fields whose value is not integral
-  (for example `1.5`) or is outside the range `0 … 2^53 − 1` (or the narrower
-  range of the field). Because some JSON parsers cannot distinguish `1` from
-  `1.0`, receivers MAY accept an integral value written with a zero fraction.
+  exponent. Receivers MUST interpret every JSON number as an IEEE 754 double
+  and MUST accept an integer field if and only if that value is finite,
+  integral and within the field's range (`0 … 2^53 − 1` unless narrower). Thus
+  `1`, `1.0`, `1e0` and `-0` (as `0`) are accepted; `1.5`, `1e400` and `-1` are
+  rejected. This rule is chosen because several JSON parsers cannot
+  distinguish these spellings.
 * `true` and `false` are not integers; a boolean in an integer field MUST be
   rejected.
 * Member names are matched exactly and case-sensitively. A member whose name
@@ -195,6 +207,9 @@ All labels in this document are ASCII.
 * Receivers MUST reject documents that are not a JSON object at the top level,
   that are missing a required field, that contain a field of the wrong type,
   or that contain a field not defined for that object in this version.
+* Senders MUST serialize protocol objects compactly: no insignificant
+  whitespace and no `\u` escapes except where JSON requires them. This keeps
+  messages within the size limits of section 19. Receivers do not check this.
 * The JSON serialization of an object is **never** an input to a hash, MAC,
   signature or AAD. All cryptographic inputs are the explicit byte encodings
   defined in sections 8, 9 and 12, so whitespace and field ordering do not
@@ -212,6 +227,8 @@ Times are integer Unix timestamps in seconds (UTC, leap seconds ignored).
 | `session_id` | base64url of 18 random bytes (exactly 24 characters) | Server CSPRNG at handshake. |
 | `request_id` | base64url of 16 random bytes (exactly 22 characters) | Client CSPRNG, unique per request. |
 | `signing_key_id` | 1–64 characters from `A–Z a–z 0–9 . _ -` | Assigned by the server operator. |
+| `server_id` | 1–255 bytes of printable ASCII (`0x21 … 0x7E`) | Configured identically on the server and in its clients. RECOMMENDED: the API origin, e.g. `https://api.example.com`. Never transmitted; bound into `TH` and every AAD. |
+| `subject_hash` | 32 bytes (43 base64url characters) | `SHA-256(LP("DSSC/1 subject") ‖ LP(subject))`, section 7.1. |
 | `client_nonce`, `server_nonce` | 32 random bytes (43 base64url characters) | CSPRNG. |
 | Public keys | 65-byte uncompressed SEC 1 point `0x04 ‖ X ‖ Y` (87 base64url characters) | — |
 | AES-GCM nonce | 12 random bytes (16 base64url characters) | CSPRNG, per message (section 14). |
@@ -265,6 +282,21 @@ session record as `subject` (an opaque, non-empty string such as a user ID).
 The cryptographic session therefore never grants more than the application
 credential already grants: an attacker needs both the application credential
 and the session keys.
+
+The handshake response carries `subject_hash = SHA-256(LP("DSSC/1 subject") ‖
+LP(subject))` (with `subject` the empty string for anonymous sessions), and the
+value is covered by the server signature. Client SDKs expose it and, when the
+application configures the expected subject, MUST compare it and fail with
+`DSSC_SUBJECT_MISMATCH`. This lets an application detect that a session was
+bound to a different account than the one the user believes is logged in (for
+example because an intermediary substituted its own credential).
+
+**Server identity.** Each server deployment has a `server_id` (section 5),
+configured identically in its clients. It is bound into the transcript hash
+and every AAD, so a handshake answered by, or an envelope replayed to, a
+deployment with a different `server_id` fails even when deployments share a
+signing key or a session store. Deployments that share a session store MUST
+also share the replay cache (section 15.1).
 
 ### 7.2 Origin control
 
@@ -351,28 +383,35 @@ The server MUST perform these steps in order and stop at the first failure:
 
 1. Enforce the per-client-address handshake rate limit (section 19) →
    `DSSC_RATE_LIMITED`.
-2. Enforce the request size limit (8 KiB) and parse the JSON object
-   (section 4.4) → `DSSC_MALFORMED_REQUEST`.
-3. `version` MUST be an enabled protocol version → `DSSC_UNSUPPORTED_VERSION`.
-4. `suite` MUST equal `P256-HKDF-SHA256-A256GCM` → `DSSC_UNSUPPORTED_ALGORITHM`.
-5. Validate formats of `client_id`, `client_public_key`, `client_nonce`
-   (section 5) → `DSSC_MALFORMED_REQUEST`.
-6. Look up the client registration; it MUST exist and be enabled →
+2. The body MUST NOT exceed 8 KiB → `DSSC_PAYLOAD_TOO_LARGE`.
+3. The body MUST be a JSON object (section 4.4) → `DSSC_MALFORMED_REQUEST`.
+4. The `version` member MUST be present and be an integer (section 4.4) →
+   `DSSC_MALFORMED_REQUEST`; it MUST be an enabled protocol version →
+   `DSSC_UNSUPPORTED_VERSION`. (The version is checked before the remaining
+   structure so that a future version with different fields is reported as
+   unsupported, not malformed.)
+5. The object MUST have exactly the fields of section 8.2 with the right types
+   → `DSSC_MALFORMED_REQUEST`.
+6. `suite` MUST equal `P256-HKDF-SHA256-A256GCM` → `DSSC_UNSUPPORTED_ALGORITHM`.
+7. Validate formats of `client_id`, `client_public_key` (65 bytes),
+   `client_nonce` (32 bytes) (section 5) → `DSSC_MALFORMED_REQUEST`.
+8. Look up the client registration; it MUST exist and be enabled →
    `DSSC_UNKNOWN_CLIENT`.
-7. Origin checks (section 7.2) → `DSSC_ORIGIN_NOT_ALLOWED`.
-8. Resolve the subject (section 7.1) → `DSSC_UNAUTHENTICATED`.
-9. Enforce the per-subject handshake rate limit (section 19) →
-   `DSSC_RATE_LIMITED`.
-10. Decode `client_public_key` as an uncompressed P-256 point and verify that it
-   lies on the curve and is not the point at infinity → `DSSC_MALFORMED_REQUEST`.
-11. Generate the server ephemeral key pair, `server_nonce` and `session_id`
+9. Origin checks (section 7.2) → `DSSC_ORIGIN_NOT_ALLOWED`.
+10. Resolve the subject (section 7.1) → `DSSC_UNAUTHENTICATED`.
+11. Enforce the per-subject handshake rate limit (section 19) →
+    `DSSC_RATE_LIMITED`.
+12. Decode `client_public_key` as an uncompressed P-256 point and verify that
+    it lies on the curve and is not the point at infinity →
+    `DSSC_MALFORMED_REQUEST`.
+13. Generate the server ephemeral key pair, `server_nonce` and `session_id`
     from the CSPRNG. Set `issued_at` to the current server time,
-    `rotation_interval` to the configured value and
-    `expires_at = issued_at + session_ttl`.
-12. Compute `Z`, `TH`, `master` (section 9) and the signature (section 8.5).
-13. Store the session record (section 17.1). Discard the server ephemeral
+    `rotation_interval` to the configured value,
+    `expires_at = issued_at + session_ttl`, and compute `subject_hash`.
+14. Compute `Z`, `TH`, `master` (section 9) and the signature (section 8.5).
+15. Store the session record (section 17.1). Discard the server ephemeral
     private key and `Z`.
-14. Respond.
+16. Respond.
 
 ### 8.4 Transcript hash
 
@@ -381,12 +420,14 @@ TH = SHA-256(
        LP("DSSC/1 handshake")
      ‖ U32(version)
      ‖ LP(suite)
+     ‖ LP(server_id)
      ‖ LP(client_id)
      ‖ LP(client_public_key)      -- 65 raw bytes
      ‖ LP(client_nonce)           -- 32 raw bytes
      ‖ LP(server_public_key)      -- 65 raw bytes
      ‖ LP(server_nonce)           -- 32 raw bytes
      ‖ LP(session_id)             -- 24 ASCII bytes
+     ‖ LP(subject_hash)           -- 32 raw bytes
      ‖ U64(issued_at)
      ‖ U64(expires_at)
      ‖ U32(rotation_interval)
@@ -420,6 +461,7 @@ HTTP `200`, `Content-Type: application/json`:
     "session_id": "24 base64url chars",
     "server_public_key": "BASE64URL(65 bytes)",
     "server_nonce": "BASE64URL(32 bytes)",
+    "subject_hash": "BASE64URL(32 bytes)",
     "issued_at": 1764930000,
     "expires_at": 1764930900,
     "rotation_interval": 300,
@@ -435,21 +477,32 @@ The response MUST carry `Cache-Control: no-store`.
 
 The client MUST, in order:
 
-1. Parse the response (section 4.4); `success` MUST be `true`.
-2. Check `version` and `suite` equal the values it sent → `DSSC_PROTOCOL_ERROR`.
-3. Validate the formats of all fields; check
-   `issued_at < expires_at`, `expires_at − issued_at ≤ 86400` and
+1. Parse the response body as a JSON object; if it is a protocol error
+   (section 20, including the HTTP status check), report that code. Otherwise
+   it MUST have exactly the fields `success` (`true`) and `data` (an object),
+   and the HTTP status MUST be `200` → `DSSC_PROTOCOL_ERROR`.
+2. `data` MUST have exactly the fields of section 8.6 with the right types →
+   `DSSC_PROTOCOL_ERROR`.
+3. `version` and `suite` MUST equal the values sent → `DSSC_PROTOCOL_ERROR`.
+4. Validate formats: `session_id`, `server_public_key` (decodes to 65 bytes),
+   `server_nonce` (32 bytes), `subject_hash` (32 bytes), `signing_key_id`,
+   `signature` (valid base64url, any length); check `issued_at < expires_at`,
+   `expires_at − issued_at ≤ 86400` and
    `1 ≤ rotation_interval ≤ expires_at − issued_at` → `DSSC_PROTOCOL_ERROR`.
-4. Look up `signing_key_id` among its pinned server keys →
+5. Look up `signing_key_id` among its pinned server keys →
    `DSSC_UNKNOWN_SIGNING_KEY`.
-5. Recompute `TH` from the values it sent and the values received, and verify
-   the signature → `DSSC_SIGNATURE_INVALID`.
-6. Decode and validate `server_public_key`, compute `Z` and `master`
-   (section 9), and discard the client ephemeral private key.
-7. Record `clock_offset = issued_at − local_time_at_response` for use in
+6. Recompute `TH` from its configured `server_id`, the values it sent and the
+   values received, and verify the signature; a signature whose decoded length
+   is not 64 bytes is invalid → `DSSC_SIGNATURE_INVALID`.
+7. If the application configured an expected subject, compare `subject_hash`
+   → `DSSC_SUBJECT_MISMATCH`.
+8. Decode `server_public_key` as a P-256 point and validate it →
+   `DSSC_PROTOCOL_ERROR`; compute `Z` and `master` (section 9) and discard
+   the client ephemeral private key.
+9. Record `clock_offset = issued_at − local_time_at_response` for use in
    sections 10 and 15.
 
-A client MUST NOT send any protected request in a session before step 5 has
+A client MUST NOT send any protected request in a session before step 8 has
 succeeded.
 
 ## 9. Key derivation
@@ -554,12 +607,13 @@ reported as `DSSC_DECRYPTION_FAILED` without further detail.
 AAD = LP("DSSC/1 envelope")
     ‖ U32(version)
     ‖ LP(algorithm)          -- "A256GCM"
+    ‖ LP(server_id)          -- configured, section 5
     ‖ LP(session_id)
     ‖ U32(key_id)
     ‖ LP(direction)          -- "c2s" or "s2c"
     ‖ LP(request_id)
     ‖ U64(timestamp)
-    ‖ LP(method)             -- upper-case HTTP method, e.g. "GET"
+    ‖ LP(method)             -- HTTP method exactly as sent, e.g. "GET"
     ‖ LP(target)             -- request target, section 12.1
     ‖ U16(status)            -- 0 for requests; HTTP status code for responses
     ‖ LP(content_type)
@@ -568,12 +622,19 @@ AAD = LP("DSSC/1 envelope")
 For responses, `method` and `target` are those of the request being answered,
 so a response cannot be replayed as the answer to a different request.
 
+`method` is the method token exactly as sent on the wire. Client SDKs MUST
+convert the method to upper case before sending a protected request (Web
+`fetch` does not do this for every method, for example `patch`); servers use
+the bytes they receive.
+
 ### 12.1 Request target
 
 `target` is the origin-form request target as transmitted on the wire
 (RFC 9112 section 3.2.1): the absolute path, followed by `?` and the query
 string if — and only if — the query string is non-empty. It is used byte for
-byte with no decoding or normalization.
+byte with no decoding or normalization, except that a `?` followed by an empty
+query is removed (servers strip a trailing `?`; in browsers `url.search` is
+already empty in that case although the `?` is sent).
 
 * Clients MUST compute it from the final URL they send (in browsers,
   `url.pathname + url.search` of the `URL` object passed to `fetch`).
@@ -597,9 +658,26 @@ A protected request carries exactly one request envelope (`direction = c2s`):
   ciphertext is then the 16-byte tag only, which authenticates the method,
   target, session and request identifier.
 
-A request MUST NOT contain both forms. Servers MUST reject requests containing
-both with `DSSC_MALFORMED_REQUEST`. Servers MUST reject `DSSC-Envelope` headers
-longer than 2048 bytes.
+Clients choose the form by the plaintext: the header form if and only if the
+plaintext is empty, otherwise the body form. Servers accept either form for
+any method and determine the form as follows (this is step 0 of section 16):
+
+1. If the request has a `DSSC-Envelope` header **and** a body-form
+   `Content-Type`, or more than one `DSSC-Envelope` header →
+   `DSSC_MALFORMED_REQUEST`.
+2. Body form: the media type of `Content-Type` (compared case-insensitively,
+   parameters ignored) is `application/vnd.dssc.envelope+json`.
+3. Header form: a `DSSC-Envelope` header is present. The request body MUST be
+   empty (no `Transfer-Encoding`, and `Content-Length` absent or `0`) →
+   `DSSC_MALFORMED_REQUEST`.
+4. Neither → `DSSC_SESSION_REQUIRED` for protected routes.
+
+Request headers are **not** authenticated. Server SDKs MUST reject protected
+requests carrying method-override headers (`X-HTTP-Method-Override`,
+`X-HTTP-Method`, `X-Method-Override`) with `DSSC_MALFORMED_REQUEST`, and MUST
+make the framework use the received method, ignoring method-override
+parameters in the body or query. Applications MUST NOT base security decisions
+on other request headers of protected requests.
 
 After successful validation (section 16), the server SDK passes the decrypted
 body and its `content_type` to the application as if they had been the
@@ -652,14 +730,16 @@ SHOULD NOT redirect protected routes.
 **Informational responses** (`1xx`) are not part of the protocol.
 
 Headers set by the application are passed through unchanged and are **not**
-authenticated. Sensitive data MUST NOT be placed in response headers.
+authenticated, including `Location` on redirects and `Set-Cookie`. Sensitive
+data MUST NOT be placed in response headers, and clients MUST NOT treat
+response headers as trustworthy.
 
 ### 13.3 Protocol endpoints
 
 | Method and path | Protection | Purpose |
 |-----------------|------------|---------|
 | `POST {base}/handshake` | Application credentials | Establish a session (section 8). |
-| `POST {base}/session/close` | Protected request (header form) | Revoke the current session (section 17.2). The encrypted response plaintext is `{"closed":true}`. |
+| `POST {base}/session/close` | Protected request (header form) | Revoke the current session (section 17.2). Response status `200`, `content_type` `application/json`, plaintext exactly the 15 bytes `{"closed":true}`. |
 
 A machine-readable description is in `spec/openapi.yaml`.
 
@@ -680,12 +760,18 @@ A machine-readable description is in `spec/openapi.yaml`.
   to the whole session, it also bounds every individual traffic key.
 * Counter-based nonces MUST NOT be used, because counters cannot be kept
   consistent across stateless or multi-node servers.
-* Receivers MUST reject envelopes whose `nonce` was already accepted under the
-  same session, direction and `key_id` within the receiver's memory. Clients
-  MUST keep the nonces of all responses accepted in the current session (the
-  set is bounded by the session message cap and cleared when the session
-  ends). Servers MAY rely on the replay cache (section 15) instead, because a
-  request nonce is unique to a `request_id`.
+* Senders MUST abort (and servers report `DSSC_INTERNAL_ERROR`) if the CSPRNG
+  fails; they MUST NOT fall back to a non-cryptographic source.
+* Clients MUST count the envelopes they seal under each traffic key —
+  including requests the server later rejects — and MUST establish a new
+  session before exceeding `2^24`.
+* Clients MUST reject response envelopes whose `(key_id, nonce)` was already
+  accepted in the current session (the set is bounded by the session message
+  cap and cleared when the session ends). This is a consistency check that
+  detects a faulty or malicious sender; it does not undo the consequences of
+  nonce reuse, which is prevented only by the sender rules above. Servers are
+  not required to track request nonces; request replay is handled by
+  section 15.
 
 ## 15. Replay protection
 
@@ -696,7 +782,8 @@ A machine-readable description is in `spec/openapi.yaml`.
   (default 60 seconds, maximum 300) → `DSSC_STALE_REQUEST`.
 * After successful decryption, the server MUST atomically insert
   `(session_id, request_id)` into a replay cache shared by all nodes that serve
-  the session, and MUST reject the request if the entry already exists →
+  the session — the replay cache scope MUST be identical to the session store
+  scope — and MUST reject the request if the entry already exists →
   `DSSC_REPLAY_DETECTED`. Entries MUST be kept for at least `2W` after the
   envelope timestamp.
 * Insertion MUST happen only after the AEAD tag has been verified, so that
@@ -712,24 +799,30 @@ A machine-readable description is in `spec/openapi.yaml`.
   Together with the AAD binding of method, target and status, this prevents
   replay or substitution of responses.
 * Clients MUST reject responses whose `timestamp` differs from
-  `local_time + clock_offset` by more than `W` → `DSSC_STALE_REQUEST`
-  (reported as a client-side error).
+  `local_time + clock_offset` by more than `W` → `DSSC_RESPONSE_STALE`.
 
 ## 16. Validation order
 
 To avoid oracles, implementations MUST validate a received envelope in this
 order and stop at the first failure.
 
-Clients first apply the size limit to the response body and then parse the
-response wrapper. The wrapper MUST be a JSON object with exactly the fields
-`success` and `data` (`success` is `true`, `data` is the envelope object), or
-exactly the fields `success` and `error` (`success` is `false`, `error` is an
-object with exactly the string fields `code` and `message`). A protocol error
-whose `code` is one of the server codes of section 20 is reported to the
-caller as that code; any other wrapper is `DSSC_PROTOCOL_ERROR`. The checks
-below then apply to `data`, with errors of steps 2–5 reported as
-`DSSC_PROTOCOL_ERROR` instead of `DSSC_MALFORMED_REQUEST`,
-`DSSC_UNSUPPORTED_VERSION` and `DSSC_UNSUPPORTED_ALGORITHM`.
+Servers first determine the request form (section 13.1, step 0).
+
+Clients first select the expected response form (section 13.2: header form
+for `HEAD` and for status `204`, `205`, `304`; body form otherwise). For the
+body form they apply the size limit to the body and parse the response
+wrapper. The wrapper MUST be a JSON object with exactly the fields `success`
+and `data` (`success` is `true`, `data` is the envelope object), or exactly the
+fields `success` and `error` (`success` is `false`, `error` is an object with
+exactly the string fields `code` and `message`). A protocol error is reported
+to the caller as its `code` only if the code is one of the server codes of
+section 20 **and** the HTTP status equals the status listed for that code;
+any other wrapper, and a response in the unexpected form, is
+`DSSC_PROTOCOL_ERROR`. The checks below then apply to `data`.
+
+Clients report every failure of steps 2–6 as `DSSC_PROTOCOL_ERROR`. Client-side codes are
+never confused with server-sent codes, so the retry rules of section 17.3 only
+ever apply to errors the server actually sent.
 
 Receivers of the header form (servers for bodyless requests, clients for
 bodyless responses) first check the header length (more than 2048 bytes →
@@ -740,22 +833,25 @@ checks below to the decoded JSON, which is the envelope itself (there is no
 
 | # | Check | Error |
 |---|-------|-------|
+| 0 | Server: request form (section 13.1) | `DSSC_MALFORMED_REQUEST` / `DSSC_SESSION_REQUIRED` |
 | 1 | Raw size limits: envelope JSON body, or `DSSC-Envelope` header (section 19) | `DSSC_PAYLOAD_TOO_LARGE` |
-| 2 | JSON structure and field types (section 4.4); `encrypted` is `true` | `DSSC_MALFORMED_REQUEST` |
+| 2 | The input is a JSON object; `version` is present and an integer | `DSSC_MALFORMED_REQUEST` |
 | 3 | `version` is supported | `DSSC_UNSUPPORTED_VERSION` |
-| 4 | `algorithm` is `A256GCM` | `DSSC_UNSUPPORTED_ALGORITHM` |
-| 5 | Formats of `session_id`, `request_id`, `nonce`, `ciphertext` (decoded length ≥ 16), `content_type`, `key_id`, `timestamp` | `DSSC_MALFORMED_REQUEST` |
-| 5a | Decoded `ciphertext` length ≤ `max_plaintext + 16` | `DSSC_PAYLOAD_TOO_LARGE` |
-| 6 | Server: session exists and is not revoked | `DSSC_SESSION_INVALID` |
-| 6 | Client: `session_id` is the session used for the request | `DSSC_RESPONSE_MISMATCH` |
-| 7 | Session not expired (`now < expires_at`) | `DSSC_SESSION_EXPIRED` |
-| 8 | Subject, client and origin binding (server, section 7) | `DSSC_SESSION_INVALID` / `DSSC_ORIGIN_NOT_ALLOWED` |
-| 9 | `request_id` matches the outstanding request (client) | `DSSC_RESPONSE_MISMATCH` |
-| 10 | `key_id` within the acceptance window (section 10) | `DSSC_INVALID_KEY_ID` |
-| 11 | `timestamp` within the replay window (section 15) | `DSSC_STALE_REQUEST` |
-| 12 | AES-GCM decryption with AAD | `DSSC_DECRYPTION_FAILED` |
-| 13 | Replay cache insert (server) / nonce not seen (client) | `DSSC_REPLAY_DETECTED` |
-| 14 | Session message cap | `DSSC_RATE_LIMITED` |
+| 4 | Exact field set and field types (section 4.4); `encrypted` is `true` | `DSSC_MALFORMED_REQUEST` |
+| 5 | `algorithm` is `A256GCM` | `DSSC_UNSUPPORTED_ALGORITHM` |
+| 6 | Formats of `session_id`, `request_id`, `nonce`, `ciphertext` (decoded length ≥ 16), `content_type`, `key_id`, `timestamp` | `DSSC_MALFORMED_REQUEST` |
+| 7 | Decoded `ciphertext` length ≤ `max_plaintext + 16` | `DSSC_PAYLOAD_TOO_LARGE` |
+| 8 | Server: session exists, decrypts (17.1) and is not revoked | `DSSC_SESSION_INVALID` |
+| 8 | Client: `session_id` is the session used for the request | `DSSC_RESPONSE_MISMATCH` |
+| 9 | Server: `now < expires_at` | `DSSC_SESSION_EXPIRED` |
+| 9 | Client: `now < expires_at + W` (a response sealed just before expiry is still accepted) | `DSSC_RESPONSE_STALE` |
+| 10 | Server: subject, client and origin binding (section 7) | `DSSC_SESSION_INVALID` / `DSSC_ORIGIN_NOT_ALLOWED` |
+| 11 | Client: `request_id` matches the outstanding request | `DSSC_RESPONSE_MISMATCH` |
+| 12 | `key_id` within the acceptance window (section 10) | Server: `DSSC_INVALID_KEY_ID`; client: `DSSC_RESPONSE_STALE` |
+| 13 | `timestamp` within the replay window (section 15) | Server: `DSSC_STALE_REQUEST`; client: `DSSC_RESPONSE_STALE` |
+| 14 | AES-GCM decryption with AAD | `DSSC_DECRYPTION_FAILED` |
+| 15 | Server: replay cache insert. Client: `(key_id, nonce)` not seen | `DSSC_REPLAY_DETECTED` |
+| 16 | Server: session message cap (atomic increment) | `DSSC_RATE_LIMITED` |
 
 All comparisons of secret-derived values (signatures are verified by the
 library; AEAD tags by the AEAD) are performed by the cryptographic library in
@@ -779,10 +875,21 @@ A server stores, per session:
 
 The session store MUST be shared by all server nodes that may receive requests
 for a session. If the store is outside the server process (for example Redis
-or a database), `master` MUST be stored encrypted with AES-256-GCM under a
-store-wrapping key that is held in a secret manager or environment
-configuration, never in source code, with `session_id` as AAD. Records MUST be
-deleted at `expires_at` (for example with a store TTL).
+or a database):
+
+* the immutable part of the record (`client_id`, `subject`, `master`,
+  `issued_at`, `expires_at`, `rotation_interval`) MUST be stored as one
+  AES-256-GCM ciphertext under a store-wrapping key, with `session_id` as AAD,
+  so that a party with write access to the store cannot change the binding,
+  extend the lifetime or substitute keys without detection (a record that fails
+  to decrypt is treated as `DSSC_SESSION_INVALID`);
+* the store-wrapping key is held in a secret manager or environment
+  configuration, never in source code;
+* the mutable state — revocation and `message_count` — is kept in separate
+  entries (a revocation entry per session, per subject and per client, and an
+  atomic counter). Revocation entries MUST be retained at least until the
+  latest `expires_at` of the sessions they cover;
+* records MUST be deleted at `expires_at` (for example with a store TTL).
 
 ### 17.2 Revocation
 
@@ -799,11 +906,22 @@ take effect on all nodes, which follows from the shared session store.
 
 * `session_ttl` default: 900 seconds (15 minutes). Maximum: 86400 seconds.
 * Clients SHOULD establish a new session when less than `rotation_interval`
-  remains before `expires_at`, and MUST establish a new session after
-  receiving `DSSC_SESSION_EXPIRED`, `DSSC_SESSION_INVALID` or
-  `DSSC_INVALID_KEY_ID`. In these cases the server has not passed the request
-  to the application, so the client MAY retry the request once, with a new
-  `request_id`, in the new session.
+  remains before `expires_at`, and MUST establish a new session before the
+  next request after receiving `DSSC_SESSION_EXPIRED`, `DSSC_SESSION_INVALID`
+  or `DSSC_INVALID_KEY_ID`.
+* **Automatic retries.** Protocol error responses are not authenticated: an
+  active intermediary can let a request reach the application and then replace
+  the response with a protocol error. A client SDK MUST therefore retry a
+  request automatically only if its method is idempotent (`GET`, `HEAD`,
+  `OPTIONS`, `PUT`, `DELETE`) and the server sent `DSSC_SESSION_EXPIRED`,
+  `DSSC_SESSION_INVALID`, `DSSC_INVALID_KEY_ID`, `DSSC_STALE_REQUEST` or
+  `DSSC_INTERNAL_ERROR`; at most once (with back-off for
+  `DSSC_INTERNAL_ERROR`); with a new `request_id`, a new timestamp and, where
+  needed, a new session. Requests with other methods (notably `POST` and
+  `PATCH`) MUST NOT be retried automatically; the error is returned to the
+  application, which may retry using an application-level idempotency key
+  carried in the encrypted body. Client-side errors (section 16) are never
+  retried automatically.
 * Clients MUST erase all key material of a session when it expires, is
   revoked, or when the client is disposed.
 
@@ -832,13 +950,13 @@ take effect on all nodes, which follows from the shared session store.
 |-------|---------|--------|-----------|
 | Maximum plaintext size | 1 MiB (1,048,576 bytes) | 1 KiB … 16 MiB | Both directions |
 | Maximum handshake request body | 8 KiB | fixed | Server |
-| Maximum `DSSC-Envelope` header | 2048 bytes | fixed | Server |
+| Maximum `DSSC-Envelope` header | 2048 bytes | fixed | Both |
 | Maximum envelope JSON body | `ceil((max_plaintext + 16) · 4/3) + 1024` | derived | Both |
 | Session TTL | 900 s | 60 s … 86400 s | Server |
 | Rotation interval | 300 s | 60 s … 86400 s | Server |
 | Replay window `W` | 60 s | 5 s … 300 s | Both |
 | Accepted requests per session (bounds responses too) | 1,000,000 | ≤ 2^24 | Server |
-| Handshakes per subject (section 8.3 step 9) | 30 per minute | configurable | Server |
+| Handshakes per subject (section 8.3 step 11) | 30 per minute | configurable | Server |
 | Handshakes per client address (section 8.3 step 1) | 120 per minute | configurable | Server |
 
 Receivers MUST check size limits **before** reading or decoding more data than
@@ -867,21 +985,24 @@ with `Content-Type: application/json` and `Cache-Control: no-store`.
 | `DSSC_UNSUPPORTED_ALGORITHM` | 400 | Server | Do not retry. |
 | `DSSC_UNAUTHENTICATED` | 401 | Server | Authenticate with the application first. |
 | `DSSC_SESSION_REQUIRED` | 401 | Server | Establish a session. |
-| `DSSC_SESSION_INVALID` | 401 | Server | New handshake, retry once. |
-| `DSSC_SESSION_EXPIRED` | 401 | Server | New handshake, retry once. |
-| `DSSC_INVALID_KEY_ID` | 401 | Server | New handshake, retry once (often clock drift). |
+| `DSSC_SESSION_INVALID` | 401 | Server | New handshake; retry once if idempotent (17.3). |
+| `DSSC_SESSION_EXPIRED` | 401 | Server | New handshake; retry once if idempotent (17.3). |
+| `DSSC_INVALID_KEY_ID` | 401 | Server | New handshake; retry once if idempotent (17.3). |
 | `DSSC_UNKNOWN_CLIENT` | 403 | Server | Configuration error. |
 | `DSSC_ORIGIN_NOT_ALLOWED` | 403 | Server | Configuration error. |
-| `DSSC_STALE_REQUEST` | 400 | Server | Retry once with fresh timestamp and `request_id`. |
+| `DSSC_STALE_REQUEST` | 400 | Server | Retry once if idempotent (17.3). |
 | `DSSC_REPLAY_DETECTED` | 409 | Server | Do not retry automatically. |
 | `DSSC_DECRYPTION_FAILED` | 400 | Server | Do not retry automatically. |
 | `DSSC_PAYLOAD_TOO_LARGE` | 413 | Server | Do not retry. |
 | `DSSC_RATE_LIMITED` | 429 | Server | Back off (`Retry-After`). |
-| `DSSC_INTERNAL_ERROR` | 500 | Server | Retry with back-off. |
+| `DSSC_INTERNAL_ERROR` | 500 | Server | Retry once with back-off if idempotent (17.3). |
 | `DSSC_PROTOCOL_ERROR` | — | Client only | Invalid server response. |
 | `DSSC_UNKNOWN_SIGNING_KEY` | — | Client only | Server key not pinned. |
 | `DSSC_SIGNATURE_INVALID` | — | Client only | Possible attack; abort. |
 | `DSSC_RESPONSE_MISMATCH` | — | Client only | Possible attack; abort. |
+| `DSSC_RESPONSE_STALE` | — | Client only | Response outside its time or key window; do not retry automatically. |
+| `DSSC_SUBJECT_MISMATCH` | — | Client only | Session bound to an unexpected account; abort. |
+| `DSSC_DECRYPTION_FAILED`, `DSSC_REPLAY_DETECTED` | — | Also client-side | Response tag invalid / response nonce repeated; do not retry automatically. |
 
 Rules:
 

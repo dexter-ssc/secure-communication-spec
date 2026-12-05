@@ -44,6 +44,19 @@ error page from a proxy, a `502` from a load balancer, or an unencrypted
 response because the route is not configured as protected. Inspect the raw
 response in the browser's network panel.
 
+## `DSSC_SIGNATURE_INVALID` on every handshake
+
+Most often the client's `server_id` differs from the server's (for example
+`https://api.example.com` vs `https://api.example.com/`). Both must be
+byte-identical. Otherwise the client pins a public key that does not match the
+server's signing key.
+
+## A `POST` failed with `DSSC_SESSION_EXPIRED` and was not retried
+
+By design (section 17.3): protocol errors are unauthenticated, so the SDK never
+re-sends non-idempotent requests on its own. Retry in application code, with an
+idempotency key in the request body if the operation must not run twice.
+
 ## `DSSC_UNKNOWN_SIGNING_KEY`
 
 The server signs with a key that the client build does not pin. Deploy client

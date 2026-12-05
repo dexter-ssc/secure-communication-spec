@@ -39,11 +39,12 @@ Cache-Control: no-store
     "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
     "server_public_key": "BDkPPOvuedLGvI64xWI9RF-_EU6vD2iZLXah2It-HACihYXstxzjaV2u4kMN0YA8W2De3oE9RxbhVxhrL_SNljI",
     "server_nonce": "GOcsRfp67S8RIZGQD5skpDQ2GRSRrKsmOLAtxN--8bE",
+    "subject_hash": "2qwpozuVMTnfu2_ecVsP3NPuMW47CbGSfCvX76ZUFB4",
     "issued_at": 1764930000,
     "expires_at": 1764930900,
     "rotation_interval": 300,
     "signing_key_id": "srv-2026-12",
-    "signature": "3jTCWfgrN7p8ac2wE8sTFHl5DO9AnOw9geOFnnIIvP1Rms2mDG_7ki59Ec8zkCvAGMt-N-r4NFGV87BTOaa9OQ"
+    "signature": "-bbMwMIxxT_iRd_WLvw5x1HiWgUckdG1zhKEw7oqOwA6e2aOtm2af8zgQsUd-jxAunNenyIBxGjbuiLwWoic_Q"
   }
 }
 ```
@@ -52,11 +53,11 @@ Intermediate values:
 
 | Value | Hex |
 |---|---|
-| Transcript hash `TH` | `1cb9bf74cdb653e1ebfae57a45113b666612ea8d61441c2264206d5e8e0f5294` |
+| Transcript hash `TH` | `979d7f6e443f4383032105b2f088ac55fe8e33e60cd1e356a02c61f59cbb635e` |
 | Shared secret `Z` | `3953339e0749cfc35d85484e21d6b4c434f5b9a738ead2d20621a67448ead002` |
-| `master` | `c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0` |
-| `K(c2s, 0)` | `dc5101f0ec8da5dedf952bc93d558325bfecb7f3ce90f27f48eb62da0e4622c2` |
-| `K(s2c, 0)` | `c9e208f0222c1636354e5a753792e3711d905f19ef886b6075576ef8f52e902f` |
+| `master` | `b3ba7314385c59edeabaf1219c9c240d03f2c2b72b101d7ade5a37a1a90f0e52` |
+| `K(c2s, 0)` | `2046533f1256e9ad69743faa93b9e0c01822a3fbf16d7e0f8d30a9481898cfc5` |
+| `K(s2c, 0)` | `08a034531432e6cdb0409733d442b8e4c95ea84b04a492599b390511ad2ff658` |
 
 
 The signature verifies with the pinned key `srv-2026-12` = `BHnujpoTvm2MISBTBgN7NPo7ICpSZOnB5LrCKwGi-nWUWMmiAP5ziQbkGNTZWuRuC-xCOhMy76tQiRuC90xEcvg`.
@@ -79,7 +80,7 @@ Authorization: Bearer <application access token>
   "timestamp": 1764930310,
   "content_type": "application/json",
   "nonce": "U3D_BUdoOmj6oCDR",
-  "ciphertext": "vwOVtzmm-S6mMZ2nfBrT-uO6Lm2hIJ-FqX9qb7TZsjCZ0YLnruaYL5EGUcqSlcp8LIjjKYmSmzrlE_lO78prca56ImU"
+  "ciphertext": "cmEBEGUgyRHPMWb0IXNxi503IYffcDhiI1k8kjtfMPO4_BCM3ux9sISoegU7gsq_06JW7nHAqMZ45j73_7AM20lSEHs"
 }
 ```
 
@@ -89,7 +90,7 @@ Plaintext (`application/json`):
 {"from":"ACC-1001","to":"ACC-2002","amount":"10.00"}
 ```
 
-AAD (hex): `0000000f445353432f3120656e76656c6f706500000001000000074132353647434d00000018546b646376456864734757746932665164356c784b3447410000000100000003633273000000166a422d6b496f4654394c6e627a515166744a366d4341000000006932b30600000004504f53540000001e2f6170692f76312f7472616e73666572733f6472795f72756e3d747275650000000000106170706c69636174696f6e2f6a736f6e`
+AAD (hex): `0000000f445353432f3120656e76656c6f706500000001000000074132353647434d0000001768747470733a2f2f6170692e6578616d706c652e636f6d00000018546b646376456864734757746932665164356c784b3447410000000100000003633273000000166a422d6b496f4654394c6e627a515166744a366d4341000000006932b30600000004504f53540000001e2f6170692f76312f7472616e73666572733f6472795f72756e3d747275650000000000106170706c69636174696f6e2f6a736f6e`
 
 
 ## 4. Protected request without a body
@@ -98,7 +99,7 @@ AAD (hex): `0000000f445353432f3120656e76656c6f706500000001000000074132353647434d
 GET /api/v1/accounts?page=2&size=50 HTTP/1.1
 Host: api.example.com
 Authorization: Bearer <application access token>
-DSSC-Envelope: eyJlbmNyeXB0ZWQiOnRydWUsInZlcnNpb24iOjEsImFsZ29yaXRobSI6IkEyNTZHQ00iLCJzZXNzaW9uX2lkIjoiVGtkY3ZFaGRzR1d0aTJmUWQ1bHhLNEdBIiwia2V5X2lkIjowLCJyZXF1ZXN0X2lkIjoiSF9zYmpBT0RsT0JMSmJlejNNVnJ0ZyIsInRpbWVzdGFtcCI6MTc2NDkzMDA0MiwiY29udGVudF90eXBlIjoiIiwibm9uY2UiOiJOaG5QX3VRX0cxT05JZmc2IiwiY2lwaGVydGV4dCI6ImE3N0JmMHluS1c4eldUUUVxaW1Rb2cifQ
+DSSC-Envelope: eyJlbmNyeXB0ZWQiOnRydWUsInZlcnNpb24iOjEsImFsZ29yaXRobSI6IkEyNTZHQ00iLCJzZXNzaW9uX2lkIjoiVGtkY3ZFaGRzR1d0aTJmUWQ1bHhLNEdBIiwia2V5X2lkIjowLCJyZXF1ZXN0X2lkIjoiSF9zYmpBT0RsT0JMSmJlejNNVnJ0ZyIsInRpbWVzdGFtcCI6MTc2NDkzMDA0MiwiY29udGVudF90eXBlIjoiIiwibm9uY2UiOiJOaG5QX3VRX0cxT05JZmc2IiwiY2lwaGVydGV4dCI6IkFSVjNSQm80T25BZnNIa0IxQXRiX0EifQ
 ```
 
 Decoded header value:
@@ -114,7 +115,7 @@ Decoded header value:
   "timestamp": 1764930042,
   "content_type": "",
   "nonce": "NhnP_uQ_G1ONIfg6",
-  "ciphertext": "a77Bf0ynKW8zWTQEqimQog"
+  "ciphertext": "ARV3RBo4OnAfsHkB1Atb_A"
 }
 ```
 
@@ -137,7 +138,7 @@ Cache-Control: no-store
     "timestamp": 1764930042,
     "content_type": "application/json",
     "nonce": "o6Qy6LzQjJ8QR6ei",
-    "ciphertext": "8vX6hJ2wHGufBgsg8SaOmNvDHpWcDSDktp3Ce-zKjVZJitZ9fp5q-bCg4RCaxz2S2eZ29gbNpstl8pz_GCO9NBo7-93ylsz6LNLC0X_ZxpcZWHZwVQ"
+    "ciphertext": "Svp0Q6DPZmpQLW8Py_NHXv3IWvmITfrVKE3YdL3zTybD-Y5ma79fISrqkxeOWHHF06XxHykTbMpCmEoWZROTj1hNTNiSu1_kueX-6bbWgDclHeKkpg"
   }
 }
 ```
