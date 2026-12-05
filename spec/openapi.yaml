@@ -170,8 +170,8 @@ components:
         data:
           type: object
           additionalProperties: false
-          required: [version, suite, session_id, server_public_key, server_nonce, issued_at, expires_at,
-                     rotation_interval, signing_key_id, signature]
+          required: [version, suite, session_id, server_public_key, server_nonce, subject_hash, issued_at,
+                     expires_at, rotation_interval, signing_key_id, signature]
           properties:
             version: { type: integer, const: 1 }
             suite: { type: string, const: P256-HKDF-SHA256-A256GCM }
@@ -184,6 +184,11 @@ components:
               allOf: [{ $ref: '#/components/schemas/Base64Url' }]
               minLength: 43
               maxLength: 43
+            subject_hash:
+              allOf: [{ $ref: '#/components/schemas/Base64Url' }]
+              minLength: 43
+              maxLength: 43
+              description: SHA-256 of the length-prefixed subject the server bound to the session (section 5).
             issued_at: { $ref: '#/components/schemas/UnixTime' }
             expires_at: { $ref: '#/components/schemas/UnixTime' }
             rotation_interval: { type: integer, minimum: 1, maximum: 86400 }
