@@ -6,7 +6,8 @@ TLS protects data between two TLS endpoints. In many deployments TLS ends at a
 CDN, WAF, API gateway or load balancer, and traffic beyond it is visible to
 those components and to their logs. DSSC/1 keeps payloads encrypted from the
 client runtime to the application server, and authenticates the server with a
-key the application controls. TLS is still required.
+key the application controls. TLS is still required. The limits of this
+protection against an *active* intermediary are described below.
 
 ### Can DSSC/1 stop users from reading their own data?
 
@@ -63,9 +64,17 @@ deployments can use the in-memory store.
 
 ### Is DSSC/1 audited?
 
-The design and the SDKs have had an internal security review, documented in
-each repository. They have **not** had an independent third-party audit. Treat
-the 0.x releases accordingly.
+No. An internal security review will be performed and published before the
+first SDK release. No independent third-party audit has been performed. Treat
+0.x releases accordingly.
+
+### Does DSSC/1 protect against a compromised load balancer or CDN?
+
+Partly. It prevents such a component from reading or modifying the traffic of
+sessions created by the genuine client. It does not prevent it from copying the
+user's cookie or bearer token as it passes through and opening its own session
+as that user. Sender-constrained credentials (OAuth 2.0 DPoP, mTLS-bound
+tokens) are needed for that; see threat T25 in `threat-model.md`.
 
 ### How do we change the protocol?
 

@@ -153,7 +153,36 @@
         "nonce": "5wVIjbIt8yL-fcNR",
         "ciphertext": "gFp7J6JtJBxqKRg-gbeziQ"
       },
-      "http_body": "{\"success\":true,\"data\":{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":2,\"request_id\":\"qWeGxfQlIOJ0wW0TD2WP3g\",\"timestamp\":1764930610,\"content_type\":\"\",\"nonce\":\"5wVIjbIt8yL-fcNR\",\"ciphertext\":\"gFp7J6JtJBxqKRg-gbeziQ\"}}"
+      "dssc_envelope_header": "eyJlbmNyeXB0ZWQiOnRydWUsInZlcnNpb24iOjEsImFsZ29yaXRobSI6IkEyNTZHQ00iLCJzZXNzaW9uX2lkIjoiVGtkY3ZFaGRzR1d0aTJmUWQ1bHhLNEdBIiwia2V5X2lkIjoyLCJyZXF1ZXN0X2lkIjoicVdlR3hmUWxJT0owd1cwVEQyV1AzZyIsInRpbWVzdGFtcCI6MTc2NDkzMDYxMCwiY29udGVudF90eXBlIjoiIiwibm9uY2UiOiI1d1ZJamJJdDh5TC1mY05SIiwiY2lwaGVydGV4dCI6ImdGcDdKNkp0SkJ4cUtSZy1nYmV6aVEifQ"
+    },
+    {
+      "name": "response to HEAD (header form)",
+      "direction": "s2c",
+      "key_id": 0,
+      "traffic_key": "c9e208f0222c1636354e5a753792e3711d905f19ef886b6075576ef8f52e902f",
+      "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+      "request_id": "tVsdqWakZuyNsQD38jErag",
+      "timestamp": 1764930042,
+      "method": "HEAD",
+      "target": "/api/v1/accounts",
+      "status": 200,
+      "content_type": "",
+      "nonce": "xOex0jjQzW5SP2Ay",
+      "plaintext": "",
+      "aad": "0000000f445353432f3120656e76656c6f706500000001000000074132353647434d00000018546b646376456864734757746932665164356c784b344741000000000000000373326300000016745673647157616b5a75794e73514433386a45726167000000006932b1fa0000000448454144000000102f6170692f76312f6163636f756e747300c800000000",
+      "envelope": {
+        "encrypted": true,
+        "version": 1,
+        "algorithm": "A256GCM",
+        "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+        "key_id": 0,
+        "request_id": "tVsdqWakZuyNsQD38jErag",
+        "timestamp": 1764930042,
+        "content_type": "",
+        "nonce": "xOex0jjQzW5SP2Ay",
+        "ciphertext": "FSjvrKJJNHuLRHDI9UOYqA"
+      },
+      "dssc_envelope_header": "eyJlbmNyeXB0ZWQiOnRydWUsInZlcnNpb24iOjEsImFsZ29yaXRobSI6IkEyNTZHQ00iLCJzZXNzaW9uX2lkIjoiVGtkY3ZFaGRzR1d0aTJmUWQ1bHhLNEdBIiwia2V5X2lkIjowLCJyZXF1ZXN0X2lkIjoidFZzZHFXYWtadXlOc1FEMzhqRXJhZyIsInRpbWVzdGFtcCI6MTc2NDkzMDA0MiwiY29udGVudF90eXBlIjoiIiwibm9uY2UiOiJ4T2V4MGpqUXpXNVNQMkF5IiwiY2lwaGVydGV4dCI6IkZTanZyS0pKTkh1TFJIREk5VU9ZcUEifQ"
     },
     {
       "name": "response binary 1000 bytes",

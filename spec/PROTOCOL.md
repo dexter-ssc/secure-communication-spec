@@ -78,6 +78,16 @@ DSSC/1 does not define user authentication. It relies on the application's
 existing authentication (session cookie, OAuth 2.0 bearer token, mTLS, …) and
 binds the cryptographic session to the identity that authentication produces.
 
+**Intermediaries.** Against a *passive* or *logging* intermediary that sees
+traffic after TLS termination, DSSC/1 protects all payloads. Against an
+*active* intermediary at that position, DSSC/1 prevents reading or modifying
+the traffic of sessions established by the genuine client. It does **not**
+prevent such an intermediary from copying the application credential (cookie
+or bearer token) that passes through it and establishing its own session as
+that user. Preventing that requires sender-constrained credentials (for
+example OAuth 2.0 DPoP, RFC 9449, or certificate-bound tokens, RFC 8705), which
+are outside DSSC/1 and can be used together with it.
+
 ## 2. Roles and trust model
 
 | Role       | Description |
@@ -172,6 +182,16 @@ All labels in this document are ASCII.
   `1.0`, receivers MAY accept an integral value written with a zero fraction.
 * `true` and `false` are not integers; a boolean in an integer field MUST be
   rejected.
+* Member names are matched exactly and case-sensitively. A member whose name
+  differs only in case from a defined field (for example `Version`) is an
+  unknown field. (Some decoders, such as Go's `encoding/json`, match
+  case-insensitively by default and must not be used that way.)
+* If an object contains the same member name more than once, receivers MUST
+  use the **last** occurrence and ignore earlier ones. This is the behaviour of
+  most JSON parsers; decoders that reject or keep the first duplicate (for
+  example `serde` derive in Rust) must not be used directly. All values that
+  influence decryption are authenticated, so this choice does not weaken the
+  protocol; it only makes outcomes identical across implementations.
 * Receivers MUST reject documents that are not a JSON object at the top level,
   that are missing a required field, that contain a field of the wrong type,
   or that contain a field not defined for that object in this version.
@@ -276,8 +296,12 @@ server that serves cross-origin browser clients:
 * MUST send `Vary: Origin` on every response whose CORS headers depend on the
   request origin (including responses that omit CORS headers because the
   origin was not allowed);
-* MUST list the DSSC request headers (`DSSC-Envelope`) in
-  `Access-Control-Allow-Headers` for preflight responses;
+* MUST list `Content-Type` and `DSSC-Envelope` in
+  `Access-Control-Allow-Headers` for preflight responses
+  (`application/vnd.dssc.envelope+json` is not a CORS-safelisted media type,
+  so protected requests with a body are always preflighted);
+* MUST list `DSSC-Envelope` in `Access-Control-Expose-Headers` on protected
+  responses, so that header-form responses (section 13.2) are readable;
 * MUST perform the checks of sections 7.1 and 7.2 regardless of CORS
   outcomes, because CORS is not enforced for non-browser clients.
 
@@ -325,7 +349,8 @@ generated as a non-extractable `CryptoKey`.
 
 The server MUST perform these steps in order and stop at the first failure:
 
-1. Enforce the handshake rate limit (section 19) → `DSSC_RATE_LIMITED`.
+1. Enforce the per-client-address handshake rate limit (section 19) →
+   `DSSC_RATE_LIMITED`.
 2. Enforce the request size limit (8 KiB) and parse the JSON object
    (section 4.4) → `DSSC_MALFORMED_REQUEST`.
 3. `version` MUST be an enabled protocol version → `DSSC_UNSUPPORTED_VERSION`.
@@ -336,16 +361,18 @@ The server MUST perform these steps in order and stop at the first failure:
    `DSSC_UNKNOWN_CLIENT`.
 7. Origin checks (section 7.2) → `DSSC_ORIGIN_NOT_ALLOWED`.
 8. Resolve the subject (section 7.1) → `DSSC_UNAUTHENTICATED`.
-9. Decode `client_public_key` as an uncompressed P-256 point and verify that it
+9. Enforce the per-subject handshake rate limit (section 19) →
+   `DSSC_RATE_LIMITED`.
+10. Decode `client_public_key` as an uncompressed P-256 point and verify that it
    lies on the curve and is not the point at infinity → `DSSC_MALFORMED_REQUEST`.
-10. Generate the server ephemeral key pair, `server_nonce` and `session_id`
+11. Generate the server ephemeral key pair, `server_nonce` and `session_id`
     from the CSPRNG. Set `issued_at` to the current server time,
     `rotation_interval` to the configured value and
     `expires_at = issued_at + session_ttl`.
-11. Compute `Z`, `TH`, `master` (section 9) and the signature (section 8.5).
-12. Store the session record (section 17.1). Discard the server ephemeral
+12. Compute `Z`, `TH`, `master` (section 9) and the signature (section 8.5).
+13. Store the session record (section 17.1). Discard the server ephemeral
     private key and `Z`.
-13. Respond.
+14. Respond.
 
 ### 8.4 Transcript hash
 
@@ -601,6 +628,29 @@ Responses to protected requests MUST be encrypted, including application
 error responses (4xx/5xx). Only protocol errors (section 20) are sent
 unencrypted.
 
+**Responses that cannot have a body.** HTTP forbids a body for responses to
+`HEAD` requests and for status codes `204`, `205` and `304`. For these, the
+server SDK seals the **empty** plaintext (`content_type = ""`) and sends the
+envelope in a `DSSC-Envelope` **response** header (base64url of the envelope
+JSON, at most 2048 bytes) with no body. Any body the application produced for
+such a response is discarded. The client SDK MUST expect the header form
+exactly when the request method is `HEAD` or the status is `204`, `205` or
+`304`, and the body form (wrapper) otherwise; a response in the wrong form is
+`DSSC_PROTOCOL_ERROR`. Since protected responses carry `Cache-Control:
+no-store`, `304` responses are not expected in practice; the rule exists so
+that every response to a protected request is authenticated.
+
+**Redirects.** Clients MUST NOT follow redirects of protected requests
+automatically (in browsers, `fetch(..., { redirect: "error" })` or
+`redirect: "manual"`), because the follow-up request would be sent without an
+envelope and its response could not be authenticated. A `3xx` response to a
+protected request is sealed like any other response; client SDKs that can read
+it pass the decrypted status and body to the caller, and SDKs running where the
+platform hides redirect responses report `DSSC_PROTOCOL_ERROR`. Applications
+SHOULD NOT redirect protected routes.
+
+**Informational responses** (`1xx`) are not part of the protocol.
+
 Headers set by the application are passed through unchanged and are **not**
 authenticated. Sensitive data MUST NOT be placed in response headers.
 
@@ -622,9 +672,12 @@ A machine-readable description is in `spec/openapi.yaml`.
   nonces under one key is at most `n² / 2^97`.
 * A sender MUST NOT encrypt more than `2^24` (16,777,216) messages under one
   traffic key. With this limit the collision probability is below `2^-48`,
-  well inside the NIST SP 800-38D bound of `2^-32`. The per-session message
-  cap of section 19 enforces this bound for servers and clients without
-  cross-node counters.
+  well inside the NIST SP 800-38D bound of `2^-32`. The bound is enforced by
+  the per-session message cap of section 19: the server counts accepted
+  requests in the session record with an atomic increment in the shared store
+  (for example Redis `INCR`), and because each request produces at most one
+  response, the count also bounds the server's responses. As the cap applies
+  to the whole session, it also bounds every individual traffic key.
 * Counter-based nonces MUST NOT be used, because counters cannot be kept
   consistent across stateless or multi-node servers.
 * Receivers MUST reject envelopes whose `nonce` was already accepted under the
@@ -678,9 +731,12 @@ below then apply to `data`, with errors of steps 2–5 reported as
 `DSSC_PROTOCOL_ERROR` instead of `DSSC_MALFORMED_REQUEST`,
 `DSSC_UNSUPPORTED_VERSION` and `DSSC_UNSUPPORTED_ALGORITHM`.
 
-Servers receiving the header form first check the header length, then decode
-the base64url value (failure → `DSSC_MALFORMED_REQUEST`), then apply the
-checks below to the decoded JSON.
+Receivers of the header form (servers for bodyless requests, clients for
+bodyless responses) first check the header length (more than 2048 bytes →
+`DSSC_PAYLOAD_TOO_LARGE`), then decode the base64url value (failure →
+`DSSC_MALFORMED_REQUEST`, or `DSSC_PROTOCOL_ERROR` for clients), then apply the
+checks below to the decoded JSON, which is the envelope itself (there is no
+`success`/`data` wrapper in the header form).
 
 | # | Check | Error |
 |---|-------|-------|
@@ -781,8 +837,9 @@ take effect on all nodes, which follows from the shared session store.
 | Session TTL | 900 s | 60 s … 86400 s | Server |
 | Rotation interval | 300 s | 60 s … 86400 s | Server |
 | Replay window `W` | 60 s | 5 s … 300 s | Both |
-| Messages per session (both directions) | 1,000,000 | ≤ 2^24 | Server |
-| Handshakes per subject (or per client IP when unauthenticated) | 30 per minute | configurable | Server |
+| Accepted requests per session (bounds responses too) | 1,000,000 | ≤ 2^24 | Server |
+| Handshakes per subject (section 8.3 step 9) | 30 per minute | configurable | Server |
+| Handshakes per client address (section 8.3 step 1) | 120 per minute | configurable | Server |
 
 Receivers MUST check size limits **before** reading or decoding more data than
 the limit allows.
@@ -832,6 +889,9 @@ Rules:
   tags, stack traces, internal identifiers or library error text.
 * All AEAD failures map to `DSSC_DECRYPTION_FAILED` regardless of cause.
 * Client-side errors MUST NOT expose partially decrypted data.
+* Responses to `HEAD` requests carry no body, so a protocol error in response
+  to `HEAD` is reported by clients as `DSSC_PROTOCOL_ERROR` with the HTTP
+  status.
 * A client MUST treat an unencrypted response to a protected request as an
   error unless it is a well-formed protocol error from the list above; it MUST
   NOT pass unencrypted application data to the caller.

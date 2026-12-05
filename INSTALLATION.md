@@ -14,11 +14,14 @@ obtaining the test vectors and tools to test an implementation.
 
 ## Getting the vectors
 
-Clone the repository at a released tag:
+Clone the repository:
 
 ```bash
-git clone --branch v0.1.0 https://github.com/dexter-ssc/secure-communication-spec.git
+git clone https://github.com/dexter-ssc/secure-communication-spec.git
 ```
+
+No specification release has been tagged yet. Once releases exist, check out a
+release tag (`git checkout vX.Y.Z`) rather than `main`.
 
 SDK repositories vendor a copy of `test-vectors/v1/` and record the
 specification release it came from. To update an SDK's copy, replace its

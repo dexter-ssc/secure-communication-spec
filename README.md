@@ -8,11 +8,13 @@ bodies between a registered client (typically a browser application) and an
 application server, inside TLS. It is designed so that TLS-terminating
 components (CDNs, WAFs, API gateways, logging proxies) see only ciphertext,
 and so that every encrypted session is tied to the application's
-authenticated user and to a server key that clients pin.
+authenticated user and to a server key that clients pin. It does not, on its
+own, stop an *active* intermediary from reusing the user's credential to open
+its own session; see [threat T25](docs/threat-model.md).
 
-> **Status:** draft specification, release line `0.x`. The protocol has had an
-> internal design review only. It has **not** been audited by an independent
-> third party. Wire formats may still change before `1.0.0`.
+> **Status:** draft specification under review, release line `0.x`. The
+> protocol has **not** been audited by an independent third party. Wire formats
+> may still change before `1.0.0`.
 
 ## At a glance
 
@@ -40,13 +42,15 @@ authenticated user and to a server key that clients pin.
 
 ## SDKs
 
-| Repository | Language | Role |
-|------------|----------|------|
-| [secure-communication-java](https://github.com/dexter-ssc/secure-communication-java) | Java 21+ | Server (Spring Boot starter), client |
-| [secure-communication-php](https://github.com/dexter-ssc/secure-communication-php) | PHP 8.3+ | Server (Laravel middleware), client |
-| [secure-communication-rust](https://github.com/dexter-ssc/secure-communication-rust) | Rust (stable) | Server (Tower/Axum layer), client |
-| [secure-communication-go](https://github.com/dexter-ssc/secure-communication-go) | Go 1.24+ | Server (`net/http` middleware), client |
-| [secure-communication-js](https://github.com/dexter-ssc/secure-communication-js) | TypeScript | Browser and Node.js client |
+The SDKs are developed after this specification is accepted. Planned:
+
+| Repository | Language | Planned role | Status |
+|------------|----------|--------------|--------|
+| `dexter-ssc/secure-communication-java` | Java 21+ | Server (Spring Boot starter), client | Planned |
+| `dexter-ssc/secure-communication-php` | PHP 8.3+ | Server (Laravel middleware), client | Planned |
+| `dexter-ssc/secure-communication-rust` | Rust (stable) | Server (Tower/Axum layer), client | Planned |
+| `dexter-ssc/secure-communication-go` | Go 1.24+ | Server (`net/http` middleware), client | Planned |
+| `dexter-ssc/secure-communication-js` | TypeScript | Browser and Node.js client | Planned |
 
 ## Documentation
 

@@ -142,7 +142,7 @@ def public_raw(priv: ec.EllipticCurvePrivateKey) -> bytes:
 
 
 def load_public(raw: bytes) -> ec.EllipticCurvePublicKey:
-    """Decode an uncompressed P-256 point and validate it (section 8.3 step 9)."""
+    """Decode an uncompressed P-256 point and validate it (section 8.3 step 10)."""
     if len(raw) != 65 or raw[0] != 0x04:
         raise ValueError("not an uncompressed point")
     # from_encoded_point checks that the point is on the curve.
@@ -357,7 +357,7 @@ def receive(raw: bytes, ctx: ReceiveContext, transport: str = "body") -> tuple[b
     if obj is None:
         raise DsscError(malformed)
 
-    if is_client:
+    if is_client and transport == "body":
         keys = set(obj.keys())
         if keys == {"success", "data"} and obj["success"] is True and isinstance(obj["data"], dict):
             env = obj["data"]

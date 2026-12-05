@@ -79,7 +79,13 @@ paths:
         default:
           description: |
             Application response, encrypted. The HTTP status is the application's
-            status and is authenticated through the AAD.
+            status and is authenticated through the AAD. Responses to HEAD and
+            responses with status 204, 205 or 304 have no body and carry the
+            envelope in the DSSC-Envelope response header instead (section 13.2).
+          headers:
+            DSSC-Envelope:
+              description: Header-form envelope for bodyless responses.
+              schema: { type: string, maxLength: 2048 }
           content:
             application/vnd.dssc.envelope+json:
               schema: { $ref: '#/components/schemas/EncryptedResponse' }

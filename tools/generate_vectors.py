@@ -510,10 +510,10 @@ def seal_case(name, *, direction, key_id, request_label, timestamp, method, targ
         "aad": hx(aad),
         "envelope": env,
     }
-    if direction == d.S2C:
-        out["http_body"] = dumps({"success": True, "data": env})
-    elif transport == "header":
+    if transport == "header":
         out["dssc_envelope_header"] = d.b64e(dumps(env).encode())
+    elif direction == d.S2C:
+        out["http_body"] = dumps({"success": True, "data": env})
     else:
         out["http_body"] = dumps(env)
     return out
@@ -542,7 +542,10 @@ def gen_envelopes() -> dict:
                   plaintext='{"error":"حساب پیدا نشد","code":"NOT_FOUND"}'.encode()),
         seal_case("response empty body 204", direction=d.S2C, key_id=2, request_label="r5",
                   timestamp=ISSUED_AT + 610, method="DELETE", target="/api/v1/sessions/current",
-                  status=204, content_type="", plaintext=b""),
+                  status=204, content_type="", plaintext=b"", transport="header"),
+        seal_case("response to HEAD (header form)", direction=d.S2C, key_id=0, request_label="r8",
+                  timestamp=t0, method="HEAD", target="/api/v1/accounts", status=200, content_type="",
+                  plaintext=b"", transport="header"),
         seal_case("response binary 1000 bytes", direction=d.S2C, key_id=0, request_label="r6", timestamp=t0,
                   method="GET", target="/api/v1/statements/2026-11.pdf", status=200,
                   content_type="application/octet-stream", plaintext=fixed("binary-payload", 1000)),
@@ -729,6 +732,14 @@ def gen_receive() -> dict:
     add("server: content_type with control character", server_context(),
         dumps(mutate(base, content_type="application/json\r\nX-Injected: 1")), "DSSC_MALFORMED_REQUEST")
     add("server: body is a JSON array", server_context(), "[]", "DSSC_MALFORMED_REQUEST")
+    add("server: duplicate member, last occurrence valid (last wins)", server_context(),
+        base_raw.replace('"key_id":0,', '"key_id":"x","key_id":0,'))
+    add("server: duplicate member, last occurrence tampered (last wins)", server_context(),
+        base_raw[:-1] + ',"ciphertext":"' + flip(base["ciphertext"], 0) + '"}', "DSSC_DECRYPTION_FAILED")
+    add("server: member name differs in case", server_context(),
+        base_raw.replace('"version":1', '"Version":1'), "DSSC_MALFORMED_REQUEST")
+    add("server: extra member differing only in case", server_context(),
+        base_raw[:-1] + ',"Version":2}', "DSSC_MALFORMED_REQUEST")
     add("server: body is not JSON", server_context(), "encrypted=true", "DSSC_MALFORMED_REQUEST")
 
     # ---- server, session state and replay
@@ -816,6 +827,19 @@ def gen_receive() -> dict:
     add("client: protocol error with extra field", client_context(crid),
         dumps({"success": False, "error": {"code": "DSSC_SESSION_EXPIRED", "message": "x", "detail": "y"}}),
         "DSSC_PROTOCOL_ERROR")
+    e204 = resp("client-204", status=204, method="DELETE", target="/api/v1/payees/7", plaintext=b"",
+                content_type="")
+    add("client: header-form response to 204", client_context(crid, status=204, method="DELETE",
+                                                              target="/api/v1/payees/7"),
+        d.b64e(dumps(e204).encode()), transport="header")
+    add("client: header-form response with status changed to 200",
+        client_context(crid, status=200, method="DELETE", target="/api/v1/payees/7"),
+        d.b64e(dumps(e204).encode()), "DSSC_DECRYPTION_FAILED", transport="header")
+    add("client: header form containing a wrapper instead of an envelope",
+        client_context(crid, status=204, method="DELETE", target="/api/v1/payees/7"),
+        d.b64e(dumps({"success": True, "data": e204}).encode()), "DSSC_PROTOCOL_ERROR", transport="header")
+    add("client: header form not base64url", client_context(crid, status=204), "not base64!",
+        "DSSC_PROTOCOL_ERROR", transport="header")
     add("client: tag modified", client_context(crid),
         dumps({"success": True, "data": mutate(good, ciphertext=flip(good["ciphertext"], 20))}),
         "DSSC_DECRYPTION_FAILED")

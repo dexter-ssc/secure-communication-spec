@@ -53,5 +53,5 @@ acceptance criterion for an SDK release.
 | Go | required | required | required | — | required |
 | JavaScript | required | required | required | required | — |
 
-The current status of each cell is published in the conformance workflow
-results; this table states the requirement, not the result.
+This table states the requirement. Results will be published by the
+conformance workflow once the SDKs exist.

@@ -27,9 +27,13 @@ If you are unsure where a problem belongs, report it here.
 
 ## Security status
 
-* The protocol design has had an **internal** review. It has **not** been
-  reviewed by an independent auditor. Do not rely on it as the only protection
-  for sensitive data until an external review has been completed.
+* The protocol is a draft. It has **not** been reviewed by an independent
+  auditor; an internal security review will be published before the first SDK
+  release. Do not rely on it as the only protection for sensitive data until
+  an external review has been completed.
+* DSSC/1 does not stop an active intermediary that can read application
+  credentials from opening its own session as the user (threat T25 in
+  `docs/threat-model.md`).
 * DSSC/1 is built only from standard primitives (P-256 ECDH and ECDSA,
   HKDF-SHA-256, AES-256-GCM, SHA-256) and does not define new cryptographic
   algorithms.

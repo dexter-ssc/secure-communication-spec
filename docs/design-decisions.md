@@ -50,6 +50,12 @@ pinned in clients. Clients have no long-term keys.
   identity is therefore taken from the application's authentication, and the
   session is bound to it (D5).
 
+**Limitation.** The pinned signature protects the genuine client's session.
+It does not stop an active intermediary that can read the application
+credential from opening its own session as that user (threat T25). Binding the
+credential to a client-held key (DPoP-style) would close this gap; it is not
+part of version 1 and is listed as an open question for review.
+
 ## D4. Random 96-bit nonces with direction-separated keys
 
 **Decision.** Each envelope uses a CSPRNG nonce. Client-to-server and

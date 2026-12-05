@@ -6,7 +6,7 @@ The conformance matrix additionally proves that SDKs interoperate with
 
 ## Interop tool contract
 
-Every SDK ships a command-line program `dssc-interop` (built from its
+Each SDK will include a command-line program `dssc-interop` (built from its
 repository, not published as a package) that reads one JSON request from
 standard input and writes one JSON response to standard output.
 

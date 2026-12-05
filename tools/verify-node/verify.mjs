@@ -147,7 +147,7 @@ async function receive(input, transport, ctx) {
   const obj = parseObject(text);
   if (!obj) throw new DsscError(MAL);
   let env = obj;
-  if (client) {
+  if (client && transport === "body") {
     if (sameKeys(obj, ["success", "data"]) && obj.success === true && obj.data && typeof obj.data === "object" && !Array.isArray(obj.data)) {
       env = obj.data;
     } else if (sameKeys(obj, ["success", "error"]) && obj.success === false && obj.error && typeof obj.error === "object") {
