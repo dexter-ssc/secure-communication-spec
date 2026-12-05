@@ -1,0 +1,2214 @@
+{
+  "protocol_version": 1,
+  "suite": "P256-HKDF-SHA256-A256GCM",
+  "description": "Receiver validation (section 16). Each case gives the receiver context, the raw input (HTTP body, or DSSC-Envelope header value for transport=header) and the expected outcome. Implementations must reproduce the exact error code.",
+  "cases": [
+    {
+      "name": "server: valid request body",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": true,
+        "plaintext": "7b22616d6f756e74223a2231302e3030227d",
+        "content_type": "application/json"
+      }
+    },
+    {
+      "name": "server: valid header-form request",
+      "transport": "header",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "GET",
+        "target": "/api/v1/accounts?page=2",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "eyJlbmNyeXB0ZWQiOnRydWUsInZlcnNpb24iOjEsImFsZ29yaXRobSI6IkEyNTZHQ00iLCJzZXNzaW9uX2lkIjoiVGtkY3ZFaGRzR1d0aTJmUWQ1bHhLNEdBIiwia2V5X2lkIjowLCJyZXF1ZXN0X2lkIjoiLXdkbGJNRzh5SUsyUjNlMk9yZ09EdyIsInRpbWVzdGFtcCI6MTc2NDkzMDA0MiwiY29udGVudF90eXBlIjoiIiwibm9uY2UiOiI4QUNTXzdKRFMzS3hRanNuIiwiY2lwaGVydGV4dCI6Imk0V01tb1U4RmxDVzNySkxsMjJoVncifQ",
+      "expected": {
+        "ok": true,
+        "plaintext": "",
+        "content_type": ""
+      }
+    },
+    {
+      "name": "server: previous epoch accepted at epoch boundary",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930305,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"cTAl6jsUdFIYVJLYGmoUcg\",\"timestamp\":1764930300,\"content_type\":\"application/json\",\"nonce\":\"e_pTEKg_C7jvNH1u\",\"ciphertext\":\"pgyOmeK3hr7Gprr2p6RqRgSYKlKmAel-eQHTtir3MyL2RA\"}",
+      "expected": {
+        "ok": true,
+        "plaintext": "7b22616d6f756e74223a2231302e3030227d",
+        "content_type": "application/json"
+      }
+    },
+    {
+      "name": "server: next epoch accepted (client clock slightly ahead)",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930298,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":1,\"request_id\":\"ZqDIp8b4zCNZvX-IlrdwNg\",\"timestamp\":1764930300,\"content_type\":\"application/json\",\"nonce\":\"A0iJmL3xg7FtFSEV\",\"ciphertext\":\"ta47Y1ySecRWfbchOqgxM9fgPD99LxuYZv0QQew2T-wAKA\"}",
+      "expected": {
+        "ok": true,
+        "plaintext": "7b22616d6f756e74223a2231302e3030227d",
+        "content_type": "application/json"
+      }
+    },
+    {
+      "name": "server: timestamp exactly at window edge",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930102,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"LocVyUaVZDlAhGsx0ri-qA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"V87ddlSdUJ1qFe72\",\"ciphertext\":\"GpD6enXUcp4bdsjuh5Mj-iqjnhoM759mg-neYah0OHkXUg\"}",
+      "expected": {
+        "ok": true,
+        "plaintext": "7b22616d6f756e74223a2231302e3030227d",
+        "content_type": "application/json"
+      }
+    },
+    {
+      "name": "server: other session in store does not interfere",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "zmv5jDtOFoepTO1gzXGRSmMm",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          },
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": true,
+        "plaintext": "7b22616d6f756e74223a2231302e3030227d",
+        "content_type": "application/json"
+      }
+    },
+    {
+      "name": "server: ciphertext modified",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"mu3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_DECRYPTION_FAILED"
+      }
+    },
+    {
+      "name": "server: tag modified",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuQ\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_DECRYPTION_FAILED"
+      }
+    },
+    {
+      "name": "server: ciphertext truncated by one byte",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJ\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_DECRYPTION_FAILED"
+      }
+    },
+    {
+      "name": "server: different nonce",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"cVPNFULQt9z2RioH\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_DECRYPTION_FAILED"
+      }
+    },
+    {
+      "name": "server: method differs from AAD",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "PUT",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_DECRYPTION_FAILED"
+      }
+    },
+    {
+      "name": "server: target differs from AAD",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers?admin=1",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_DECRYPTION_FAILED"
+      }
+    },
+    {
+      "name": "server: content_type modified",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"text/plain\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_DECRYPTION_FAILED"
+      }
+    },
+    {
+      "name": "server: timestamp modified within window",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930043,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_DECRYPTION_FAILED"
+      }
+    },
+    {
+      "name": "server: request_id modified",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"c7lcVlZj-w9C6ERv9svv_A\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_DECRYPTION_FAILED"
+      }
+    },
+    {
+      "name": "server: key_id modified within window",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":1,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_DECRYPTION_FAILED"
+      }
+    },
+    {
+      "name": "server: session_id swapped to another valid session",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          },
+          {
+            "session_id": "zmv5jDtOFoepTO1gzXGRSmMm",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"zmv5jDtOFoepTO1gzXGRSmMm\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_DECRYPTION_FAILED"
+      }
+    },
+    {
+      "name": "server: response envelope reflected as request (direction confusion)",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"jWlBBTOHTREn-rl8MCHWTA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"61cMBXWzrMN5JRBY\",\"ciphertext\":\"lYA1AM8KQIPNMGvW5ZMM5q5YD3JW2y8zrnKgo7d6xA6lYA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_DECRYPTION_FAILED"
+      }
+    },
+    {
+      "name": "server: unsupported version",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":2,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_UNSUPPORTED_VERSION"
+      }
+    },
+    {
+      "name": "server: unsupported algorithm",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A128GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_UNSUPPORTED_ALGORITHM"
+      }
+    },
+    {
+      "name": "server: algorithm none",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"none\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_UNSUPPORTED_ALGORITHM"
+      }
+    },
+    {
+      "name": "server: encrypted false",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":false,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_MALFORMED_REQUEST"
+      }
+    },
+    {
+      "name": "server: unknown field",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\",\"alg\":\"none\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_MALFORMED_REQUEST"
+      }
+    },
+    {
+      "name": "server: missing nonce",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_MALFORMED_REQUEST"
+      }
+    },
+    {
+      "name": "server: key_id as string",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":\"0\",\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_MALFORMED_REQUEST"
+      }
+    },
+    {
+      "name": "server: version as boolean",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":true,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_MALFORMED_REQUEST"
+      }
+    },
+    {
+      "name": "server: timestamp with fraction",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042.5,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_MALFORMED_REQUEST"
+      }
+    },
+    {
+      "name": "server: negative key_id",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":-1,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_MALFORMED_REQUEST"
+      }
+    },
+    {
+      "name": "server: key_id above 2^32-1",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":4294967296,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_MALFORMED_REQUEST"
+      }
+    },
+    {
+      "name": "server: padded base64 nonce",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH==\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_MALFORMED_REQUEST"
+      }
+    },
+    {
+      "name": "server: standard base64 alphabet in ciphertext",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"+/3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_MALFORMED_REQUEST"
+      }
+    },
+    {
+      "name": "server: nonce of 8 bytes",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"AAAAAAAAAAA\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_MALFORMED_REQUEST"
+      }
+    },
+    {
+      "name": "server: non-canonical request_id (unused bits set)",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpB\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_MALFORMED_REQUEST"
+      }
+    },
+    {
+      "name": "server: malformed session_id",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"sess_123456\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_MALFORMED_REQUEST"
+      }
+    },
+    {
+      "name": "server: ciphertext shorter than tag",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"AAAAAAAAAAAAAAAAAAAA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_MALFORMED_REQUEST"
+      }
+    },
+    {
+      "name": "server: content_type with control character",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\\r\\nX-Injected: 1\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_MALFORMED_REQUEST"
+      }
+    },
+    {
+      "name": "server: body is a JSON array",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "[]",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_MALFORMED_REQUEST"
+      }
+    },
+    {
+      "name": "server: body is not JSON",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "encrypted=true",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_MALFORMED_REQUEST"
+      }
+    },
+    {
+      "name": "server: unknown session",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "zmv5jDtOFoepTO1gzXGRSmMm",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_SESSION_INVALID"
+      }
+    },
+    {
+      "name": "server: revoked session",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": true,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_SESSION_INVALID"
+      }
+    },
+    {
+      "name": "server: expired session",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930900,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":2,\"request_id\":\"TCc1vUbG4mFvh9ps0LVzpQ\",\"timestamp\":1764930900,\"content_type\":\"application/json\",\"nonce\":\"tI2VRpxLsgl0HENR\",\"ciphertext\":\"Ba61YDuUsXTQxNjmFoosmrgkX5QX-y7kB1I-socYboA2uQ\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_SESSION_EXPIRED"
+      }
+    },
+    {
+      "name": "server: key_id two epochs old",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930620,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"1vfqoJEtdm-ozhM2T1OU-Q\",\"timestamp\":1764930620,\"content_type\":\"application/json\",\"nonce\":\"wxkmb-ZkN1IWJCyO\",\"ciphertext\":\"L3kI7Z2KkBpR3sRgRiWkM58CsLliIHjc3Gl7s_mUIjZUaw\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_INVALID_KEY_ID"
+      }
+    },
+    {
+      "name": "server: key_id beyond max epoch",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930650,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":3,\"request_id\":\"nkrZlGEKZr4ZleiWgjd12Q\",\"timestamp\":1764930650,\"content_type\":\"application/json\",\"nonce\":\"ZmVfc0kmKPrjzuxr\",\"ciphertext\":\"FIKzQEvNBvNUdO2tEQVJiyqqFCNTCJ6ufvAjOmRZs3-26A\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_INVALID_KEY_ID"
+      }
+    },
+    {
+      "name": "server: stale timestamp (61 s old)",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930103,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_STALE_REQUEST"
+      }
+    },
+    {
+      "name": "server: timestamp 61 s in the future",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"NkmDiRligHd7FWtlQLGjrA\",\"timestamp\":1764930103,\"content_type\":\"application/json\",\"nonce\":\"-SvejlEHr0NKzsnz\",\"ciphertext\":\"mbeYIb5tbKouhQaAzxTCvapvTpeTvEMlBvRCSmjgTix5IQ\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_STALE_REQUEST"
+      }
+    },
+    {
+      "name": "server: replayed request_id",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": [
+          [
+            "TkdcvEhdsGWti2fQd5lxK4GA",
+            "xlB0o-IfIh3JhkVBL_dKpA"
+          ]
+        ]
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_REPLAY_DETECTED"
+      }
+    },
+    {
+      "name": "server: same request_id in a different session is not a replay",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": [
+          [
+            "zmv5jDtOFoepTO1gzXGRSmMm",
+            "xlB0o-IfIh3JhkVBL_dKpA"
+          ]
+        ]
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": true,
+        "plaintext": "7b22616d6f756e74223a2231302e3030227d",
+        "content_type": "application/json"
+      }
+    },
+    {
+      "name": "server: session message cap reached",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 1000
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"xlB0o-IfIh3JhkVBL_dKpA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"cVPNFELQt9z2RioH\",\"ciphertext\":\"m-3A5XS9gvYsf3gnlskAhIzYyN3_mooPHICZ5DdmXdzJuA\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_RATE_LIMITED"
+      }
+    },
+    {
+      "name": "server: body above size limit",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1024,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"DXgMp-tg3mJOkQlcJXa7RQ\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"697BF-Mi_XnvSJ_E\",\"ciphertext\":\"pm7XNcbFGdVTninGmcyKegyZAjBWdrIkYMjUh61dCTyRbyILLZg3mCGAl-r-mUYBqYYZ1S9yyLX4tZd5TJB5SqL4unpBuG77fIAJzZMbcVqHF1yw_SScsKlD-6oAATagyZ8CYj33nWx0GB_OLNYqINjV8C2NdPOkVnLSu2j2gAYGprnQgOgGTlOL1sRyVEFm1Y78orDYzA-uCzgMTC4srG8tICWhtUinjHOHPnLhNqu_UfIgyk9ic9VUQRJDaYS1BbcEr14agREx7O_gK9qr4sIMpBlioS2XfdP9QiF325KGCbqw8ttmiwK8qy9djZPSQ77vRTyJB9hmDcsdWJ3Nyp2GxtwtbkGNBr6ejNxio0Dl5EBhiwbz7ZZ9WLVokhnD-iPECBoNPbApLHMmbTS1pqMia9j27qsOVJ8NpQ5UUhsKfi-AF0s2vj7mb1tYdYFsiDE_8FN8dIlooue6M6Q2I19D7OZawtllXb6w2OQu_3aBn6JN_e5sHeaIIZcP-a4iHZcQNqYaQeqPPco6Y0C0cNiUtsezt66xowyyhVVXAlivOud34BIuea2BFIxCsD9BvDneDVjub6j9GYj80qDrsGqAOkkicUI4hhixMxIPyMQIxKy7_0OxY5znXxfEeWuurA_9hh6zLI67sUSRIeoF736JOokW-a7bR01A-o2ZIFVRTyBE2sP26-wbrCoOzwT6eBwp7TSW-ODGHqGvX-dVhoihNwjnHKnk1VNuDGzwoeoxlCtfbQhyXLzfWh_YU4IODpnko2EyobaR4LTvg0c6R1svdpAn3sylLFEzT-ozJb79OYcl7MAQVNRMQoqB05eferSdQGw4b0eTa2afPpO8a0dJk5Lqw4zub8E_LPalABvyWXPmZ0-2sWSJcKaWoRK4MYW3sf2vVJshUHih-Q83fPtCBbVtX-3UjihABkJVNob4zV65ZwH6mqyENlDudEruc2WVtGfP4s-ohIEv3CwNoxpcMUPFFNuMpL8vaHIUWTvEa_1qYXsXtoVEQgeZk0Eu4teCgszOcZo3nIZekanLyERC6Mcv7aTG8v06Ek20BHI6cjWzDpPpxkJpzsqMLInXOnHN2D7c8eLbxtx95P2kmmvc1pMF2EeCEmRzPOSuGHBKORhm3wpQoakDbvkMqzUDFVipJO_ECQYjJ4iNggkOQkchFk1dvE8891oRkrIhxlaahjWkKcjGxGJbMMZXMWLZONcn4-_8zAqBxAI4Tiws0tRkAL4kcvKEUWspFO9awrcAO2DeKT6DP4PicMCTPOrCV-_Anafc5Cg-enmGntnm0_RuzF8toPCaT44ARllp_LFPBXI6g4xfvGJ8mu4RxjZwzEfsAqYuTDMPO8pvIXbHAawEharO1nenNHza_eKy8Z-e6qlqxAtCTwgHnCiFrfiUgT63CqKIVX5blLTdptUq0_Yb9VUNHvv8E3oavCL6pJJXcBjPDOQ5SX_GPmbMoSvSMWSfCFA_hvpPNXAWqZyH1oaD1gscX5SSY8FJb6vLzDYcIihJQ4Thnw9LRYjDkrYE6mD6AzUjBIshsf3L7USBF3LusqzlR19Pbg61yNhnzFgdcckP5CSMuI5qzzVvQFccD1TLKU5gH27frtmVwWzHEi7wRChkGE9j1bg_4kHoJzDrI9c3UKlauH7eNqd_9a4eNfIk5Yv6wYzmS6N_dcaR0mS5FVgiCqUHsYl_m4gaFO8jogA0OUovkiUCXU0bUYMQgCwp5MtsbO0XQ3KNbe5QopqXsd4GKluvQkH6WaBvA1vU1dW_JlLB0tEuoYNIccDJAFdPqKuAzPIZWgNNiLTdSgAkQXRrtHsOA4jS7OUeF69MosbV-Z7ld_-guDrOEzl5MjhAvdZc-6DkmjyPnovkBtcc6DzIHqWGZ5LmOpxL2Aebr3Tlx4PsbnoUavIiVk3N2NW0aDfiXcktSXWmVWk4VMFCiLOHK3UHwBZARsBna530cuEuJ0nwK_XOuPTCagdpQXgTHjaPuDloWhvGKunwgt3YphHFSX-VvDUqNFozMpCf4zCDiiKOvGo0FdwZogY-l75KHr6XhRUynWycpKdHC9QeklI-6XrN1JQdsyUsvJaUvsXZ2TEdxDKj6HnV_-8noR9sMDwlfXFpjPxbj4DYyzLIorzIsbBkucuCx9TCjRj0rhc65QSVoDBFG9UpKjzseu6PDukfICICylwoSqkGagFTEERT02mMB1wK08YHKhXlkBiM3BZHvrMHXouVLh5n1mJpQQ0aly_XnfXTQIvRzDVZ3BajXYnVuVshYbUy2qTWdWCI_xEWihmhhSLT5EnmumPGdi6h1WFcwWUXi_Dqwbvhvea6HgkBHGdV6qTxNesYO23h1UiCp87nEAh6MGyIOXFVV39vAvScGuB6Mkw0Tq9HhtFNVDso8VLSzJ09lDI8CouYaX-abdkHOTYH-CknqFfNlGlWDwkyaEwHU2mCTR_J5xQ8kGaU4ejaJjwNEQGOfykCR1RCxePhhCSBoanGDC6NMsvPEAbaF0tiYSjr5FQlY9Wt_U80bTFdE2BGNHPO3w_bn6DdVUVItKqD_TUO_l0Nnkpn6vKyaJ1DR0JTggWuoRVVs_NMrWsxdG7NxAI0tVrSzZGh8H6Rb3bBjOAe6IAmYznH0OQu2XZOfSB1a7PHNDm9K7-oliCc28sugQBIZVqHB34BoGd4PhRIiyYbUHgzS0L7rA8Iv0rsvl9K2ImTTl6HNjoobYjvjtIbOOAJpavxMfqo4IypIQwIMM-HbSPujyIqoh0p8VlYiNAtC1k41XqiS2zbSBDE4H4XDvMJa_tc5IqFPbLv0AICDV6mF-_PeH5MLWyCQleYPN9xhFaMq87f36a7mocCoPBwIZZ_DoC7U3h5bFAAg09a0KJgsOXQwMtbibyXkJ7fHqFlVLxr3t0KUveUHNGPqPFwOGBOFVpQm9UpSDS6Ro5EDAdpWd1UN2KjbxLO_8fH-QNmqSJef55VpAguj6WbwRuS17mApxMLMXtHAIlAi-jYyVWqx_wr7AQtBxqSXIObtvaIc-ZgXLAuXuHtpQfPV22TA-nLbDjXkB8NAu_3gIluHuiPINdPO8zin2LjdbSEoxtrDodto0vLnQ0rq3m2qV6mflLnSWMKCRDE88r8YR5g-BT7JZDkJ60fdopcC01FU8Z4qWfOQeT4ydlmtUZyy6dRoo9HJlNWuBEVrPyW_4Zs4oiJzswheAgNqcxkoVr2-4MeE5BcvT1azXB1PiImql2gia2BmURfo5A16Y3qy7EoqHdpv1HcVaORoC8T27120aT6a9fr9B7Zk_C4Sdge4xjWCcPbbryiKEsR_cdq0PcLMcQ-wEXDuarJCPh8ZJhcaeDJrfdU46BKzWPBkrNYfhIIaZZZp7VySaSlRy2Hf_HIVApWAGNzykLQ33Noa9oDwOObZUCmMTvytYvg1DO051OwPRoCWpfcXy3MUxe1gI2m21nKAcdBLjDhBmuqDI-FqkPePApCjr_MHHn45c5yKolGTNoEYsrbK6_PgBK_UQQKVzWRnndmX861D_-MPDuAnCKJZya8a5rk309d3uPCfheJ_wcsNgE_RrvtDylpljzwWvMXGtwiif4hlIblUlNJneWFPmk5mKgYz2Zq5OaoblhTP2Fx8P9o9Dn-IrbxCcwBArmj6h84C4xCOtg0WA8ECm9cg5vp7YNOQ2ofNKqw8WbYm3snn34Ja4aW9Ih4WF54DQkCkNcm3mKaWW_Df3HM4OlH5D2-XChawvGqYJZzRqtVy0ApmPMCq8fb5AvXg_PdT0_lhEob7oZir--V7M5YhOgWq9Ar1quXfWobQwanA_dEd8e-hXOLGWcHz1EzVQWs3KGohqS_fM7fQie66w5C81JYSoH_4Fk4P9keehk5K-JO7-wN3Rkv05ypOoNEZNK5d_pXc3SiKvLsoUfkgT1tF0OPfZ8qoST0E5zXU1y2Cyh6vGtAEpvll1RSDW1EfS871uuxsAAIYBcbyspaAY6aDUNyBeDCh4TDXHTRohvDv4N7sOVDV-jgyy8AwQ\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_PAYLOAD_TOO_LARGE"
+      }
+    },
+    {
+      "name": "server: ciphertext above plaintext limit",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1024,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"AD3XxHgvjKQYsNqsPurIIw\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"ivixvm3Qhbxw2hyt\",\"ciphertext\":\"1flN78pg4_3_UTv52_UAXD21GSF82XtXe0RepRu1x6Jh9FVkw5IY81970OtpHG9Ckg_3qAE5wCJpJiP-h_F9rfuzHTjmqUX391xZYsNpS6_DReTbVDy135BQ679tguWUdZvxOAAnJJMObJMr0CClMKAhBi0hhK8OwclY7WhHKFL1nG9Rl7JWGOky1nUK0rH1cOc4WoGzErVMPFvgtMAJzcQ3iGQxnupitzZcuG-ceE9gE0Pwkg1vjliMONyIyOMcuxrdmbNmdAEX2xZdVLRuyLMYPRuG4YbbKa03ZI7J6-kQAMXfRdzH2GZ8l9dCuH7B6O1ki5rPV_TIgg0tnh3Jui9P3sWJ2bS2Y8Wj9rd9rVTZh6RUj5AoL_yJqb7RNhUdYt34GSTQNTonpGqETSuMGOKD7itbwKf17fzG9leuF9VlOnURN-E1gEAtIlc0CNMD8FpvDiUFFbDFquj7lKZ37LjUFr3P5oRO-QQNz4u8wDVOL0X1jkQyNwK5rhbXqjcm4wxfO4d-zXbNjwf4vadPKnQQyf4yJfu1v9oXg3_ThU2iucvj-a6tbumjs3aLx3hepzNWflyXz4VeEcUP61gdmm2fZQSIKzTDLLB_t_4T1p5QI4I85IzWeBcB1ZnxWDU5-ONePKPCq4w2NRwI71UI7GX-w8htRvXxlWO5bo7iq-5PJFUCH8rMNvlelxJOUD7hDGkklXbt_1XfJOdghTBkGbYtV2w0VSqcWZQWquK5IjerO9acoaq2pjlxbrcQRpWo7sYrIn27LNQEKdkx-9NSwuSzDYCIwll1orYES-IhcQ-6pdyeBzoTpbK8CdA52Y5lpuX3_zXbUoUSz2zOyZXC4zCbgAUuKOhf9eZ4N5zvWTX4lcgeQGo_LQ_zp6c1tPMUzczSwZpq5eKmcKPJh5EGVM5tcnpd4Q7J4spJu_zbJGgRGnPr5HmKFxorGK66R6yRsTRVI164052SyMIOGCLouVQ7_BIrWtuJVaFofFACdq0co7wFPb7eS-7I6wCLxvpp76UuLxe1iJKAFeYP_s7CEkwq5V8ZG4ZJVDL5BQVhLwSpGHr3B8yQWORns8DM0YZXjnrsqX2QeXc0V_voXoyoVsEFjTDvcLcpuVZ219aGkz6332houhppg0y6rog92d26hlrZCVHi9mmhiPSC2itkIt9Kq0-VxQOpBwQCjbdYbuStQcg8wLWQw4Fq6pJeiVNDKUbbUtJlYdQX54Sgh8l8TXSwGKsTBg8muablugJF7EVINds3k0qu4_WIo8sPLtB7WdGxSmq1FWLo3vpaDV71S6Ka5rNOcfBPnV1d2Ldw6y87v-5UDowfapp5ha8Qsp_QyoOFrNI63oRERjVhYj9rwovpqNbzPioN6kQZ5Dc7E3GvBxNsW_HsoyCsLedA7S7oOfFkV4CnZ9XeCGFZH6uES-n1bySAc2dgBwQEJAFo2Wfg69qOFbWQ4DftF2-bhN0XaI1Ege-TVdTJJSC5MzruGRnS9Phd4OPHK0f67opuAvJJDK9J-IKzS6edQSG8a-XAGWQwBW1VNjYSDbROXDcqGy3l1Ps8GSnzrorykVnQ-smK7xekJNuFebR9hzEhMPTh0XvOseMwKZRR-x8hvuY2TETCvSpgM0zh3hgSthkwJXKIVN-husgVvfkaKwZyMb6NnC57BT49E_LZR94DbGZAHOQP0vHA4zODlE-3Kq-A96qACZl8h41DmBzvCAggyhcC0HPRwqQub8tH8TA272F8x0sM7c6kflxf6Rha52mlE_EKoPnrVGqsDw78wZxHltmjbHKVZj7NAfOiBlvPy_mWQ6hpe0GpYJMA--BhxwUT4q74EDFDNG4BAb6iwuLgJMsekjo1sTaKDxPxmQZ3zojm-JOt0G5fqtkVuO--POO_ZqScIDa8xxcA6gfu1Fu2Q-1ECxIOG8MHfEq0HIV2_JtB4d30O8UHB6jG-MV07GdYxcpc5mgiiNAIgZwEQsRl0iihPtU1pbmmgqV1kitSt6svT9a3IUDTeKdC0lbdXQ\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_PAYLOAD_TOO_LARGE"
+      }
+    },
+    {
+      "name": "server: plaintext exactly at limit",
+      "transport": "body",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1024,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"iX4jwMAMfQbRzp72RsgqNQ\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"lV8OQzWm1nLHd6Z0\",\"ciphertext\":\"9tpkTxGhsTdt_ZclPXomzpZeeaaHe63j9f7HIiBq9_kXaAecwMFtWU36RxBpF_cO8uKc0nW5d9jK61VamwUXe_NkyBg4D5zmwclV0q2n3LUEp3gAl9uVrLpbTCTsxEbeSR63WXuKwodxFLo1hD1HUWXe77kyeItLKALU0MVzhZYGaaqIM2ITUdUwMLb1Rg_MfxB0MuQa2beLd2bUnxcF-AUYnXZVyzStiX9wfm0Rs10M8gjK0jsxo-Hq4lGrMwC5Lp5dnouie6vz0TTc8iITDC2CWBy8f1fLS4O4ZOqrYDMNkLaBqiAfQKnF2PI6r0aUFqjQCcuLSeM3ZdWvgEV4f8g4nnPvXs2bhIdBnaa0YayLrChuc5ipumUOX3_sQkStRqAHblTEVHQY9VO621zstHgSoI6X77bvsAFkzx7KMisIXW7gW2Nkf15soJ0Vwn1huDmOlr__pOTzw0ox4gE-gRsEl0feyJuiVtMLrei6_Rb66xhtZC7oYAk-FjgUqIrtnlJATrqDkq2RIm_udkgUDRzPhsULiFNbdFqhWoWBEwk9X8289aF7OmsVs0h2vg5Mu17m3WfGgG6kgyBNmMT0I8Og6XIfLCX0XPRNNCG6TA1LkTub829OHAI3097vKTqAxv3vaptNQnJ6SKxb6ish85H5sxLXqyCiZK_vcv755dQa_nXSjBc7kDa6G9WDv8ClaGnAXBCmw_Il_5KwwsVfDAUNofFr_jblgSYUTZhOlrnARf-t5xrQoj95LmFh_kIw7wMbw-dvgn4i8ajJvoEDGQmROTEGqUxVWwfKfk8nYKhaUGmoUuL255pdNgu5pFfI9-3PGtB1AlNaCS66nV7y-HHrdDr5286cV5NacwHwxlovX-kiX0ESoh3MTgt6ecNKB7072CV4B0BO3qcGgv2JWKFUefnCys5-ptygqwWPJj0PNRuC3TzxmpkRxHVlwYIWY084PB3aDsda5qH1rYHIXA7mrjB-lBLu0PRR7d2VXthJHJXmS3v80h8MfUf7xV1oQ3XKA632czjivqxA6UTiGMaQQeTL7GZuZEUYn-DzINkRubGXuSdiWNmqNqk5z2Sh_mOZvz-WhkQiE6Boiznang_8i9wguzuK10IFyCnUY6bhpeax98c9V6iFcVasIYxcqoJkOt3zQmDVG1qQr-E7MGAcvBuN7J7vCG3a8IsWMpyg6JJ4oAOf-Fkkrzn37yEogv9DHM6DSUoPDM62n4ZUuY51yNNzzGY1BpcmsiBFvEBBjOWa_INMZ-PBAPjeOtmCdnm7_EJmGeLwhya6CGW5WgTacTflqpkJEV1oZsw9FUjqSXHatazfRLKtsFx_vOWl9jtU30eFtWYZTn1chU8EkQ_NFOF3yFu9oGFvkrz-0Xk\"}",
+      "expected": {
+        "ok": true,
+        "plaintext": "253b1a13216d78cd9a0ae5452a7cc0b4586cdaefc4a6d4348ffb7f8fa23ed5fb9b0e450b643b00bafe91cc6927bd13422cd022a858b15e0908a6d2d4cb8e9c9b157348f4695f77c9da421aba0830e625c9f1b03d4a05034164c48a99a13c1347858eb4169ec2a7687cf61aec79ca630dd9cc9b93ba721029b3128150122d66a0e3cb8019d44de554e8090fccd56320be1ceefa029138be78ef8537324b02992b8dd11a8a6b309bc549c2ee30275d20162897e18b55d269498bc98bd331f1e2fbb71a4b80a67a10e43b50cb80ca16be33c02bac81d636934cdfc4c84b2c3d7d8d4649dfbf6fd25d451dec0a316c4400767c767ed36132b4d14f71a0f1f8e7b5bc48139adbdeefada80d03e6f0a29d61921506cc562906ebf7228530c2008d2937702fb59a27fa8e3fd972b3af14ff25806d75925b4aa9207631f1bdde398e4f8344fe717306c65c4564ff641f26b6f4c8fe9473ed0214f1b336e052ada598a834a3552e524d4e19af3e231a874054c94597e56283c300a23f366950b22b7da0a867b5f8245fecf27d90ccac0afdcca8fcf1a1b2cb0b7aabba5b3e0fc9bb7da0f08c7a16fb19884f890ef8a38f4a8093ae09aff45b0fb526b8f85ca001b8903512ad4ec5ea596a93778c29a0f55badcc1290dfcb1d4a3f699965a524862d741ba6b74865eda30b9675441a933f6d59bf735f81a6af30bb464771ab0a107b90d8ae47606ceab5be99940bfb39a7d1a98e53147a9c6b2c7d0dbdffb83240c282c02ed0b208157c2937642bf084ca2c258d6995bd72e0bdf289bc1cd56276f915cd1c6816f9916f9e47c03c13c46812b5705c16b5fe2b8610081126a42e114d28567a3fcbdfb442af76055a6380e5cad24ee8894d4a5a58ae6b4acd45c93dbbdbd2b74e798aa4aa929df6d819dfb080df912590529653f0cd05cc524f0bb8c9f02152f2b781e424cc5242fa3e8d36e9935a62074ff59b5f76bd35f2a9ad1eeb50ee12c175ec929c890602a07019b14ca5d21f1dedc586c93995d423ded3899d597d2473e2fb68b7b407a8c50977484401504aa40cf2852251c5cfe0dfa4e3d0f37bc27dfcf32adb3a5ead3c50626907f8414b564abeb5b0ba9ed044a48bc17df08008af87d1f1ad48b69164b93f26de7585fbb495156acde76375a88edaa57cb376eb25011cb3906215c79e810bdd2bc84202658b404c7713be466aa0c985938e60583505f2416202ae623720b7eb208e0bea4eab167057e01c1533a8042b764f5fc029b46d32c32a8438da534568e0bfccca29fc9128a58ef559cd0340b7f6cf902b97f19a2ad608666bc84ae3bd1e0ce90bfec433a8da9c291d1ef311a77fe22bceb9aa4055d4eb3accfbf50e7a1e031a3c4c603e67e16764feb1ee8632d3e37861ce75b11c4bb24cb0808452292cdb3e7fdae5623a272d4bc4f8ba29a8912ba2c3",
+        "content_type": "application/json"
+      }
+    },
+    {
+      "name": "server: header above 2048 bytes",
+      "transport": "header",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "POST",
+        "target": "/api/v1/transfers",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_PAYLOAD_TOO_LARGE"
+      }
+    },
+    {
+      "name": "server: header not base64url",
+      "transport": "header",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "GET",
+        "target": "/api/v1/accounts?page=2",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "eyJ.bad",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_MALFORMED_REQUEST"
+      }
+    },
+    {
+      "name": "server: header with padding",
+      "transport": "header",
+      "context": {
+        "receiver": "server",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "GET",
+        "target": "/api/v1/accounts?page=2",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_request_ids": []
+      },
+      "input": "eyJlbmNyeXB0ZWQiOnRydWUsInZlcnNpb24iOjEsImFsZ29yaXRobSI6IkEyNTZHQ00iLCJzZXNzaW9uX2lkIjoiVGtkY3ZFaGRzR1d0aTJmUWQ1bHhLNEdBIiwia2V5X2lkIjowLCJyZXF1ZXN0X2lkIjoiLXdkbGJNRzh5SUsyUjNlMk9yZ09EdyIsInRpbWVzdGFtcCI6MTc2NDkzMDA0MiwiY29udGVudF90eXBlIjoiIiwibm9uY2UiOiI4QUNTXzdKRFMzS3hRanNuIiwiY2lwaGVydGV4dCI6Imk0V01tb1U4RmxDVzNySkxsMjJoVncifQ==",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_MALFORMED_REQUEST"
+      }
+    },
+    {
+      "name": "client: valid response",
+      "transport": "body",
+      "context": {
+        "receiver": "client",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "GET",
+        "target": "/api/v1/accounts",
+        "status": 200,
+        "request_id": "Pw0mQG24DK2Pzng2tlCWDA",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_nonces": []
+      },
+      "input": "{\"success\":true,\"data\":{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"Pw0mQG24DK2Pzng2tlCWDA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"mW7oZcmPXPO0toup\",\"ciphertext\":\"HlE0cZd4-5Y7A2BEKZZLbPJfWRioa019tyc_VSQccA\"}}",
+      "expected": {
+        "ok": true,
+        "plaintext": "7b226163636f756e7473223a5b5d7d",
+        "content_type": "application/json"
+      }
+    },
+    {
+      "name": "client: valid error response 422 is still encrypted",
+      "transport": "body",
+      "context": {
+        "receiver": "client",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "GET",
+        "target": "/api/v1/accounts",
+        "status": 422,
+        "request_id": "Pw0mQG24DK2Pzng2tlCWDA",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_nonces": []
+      },
+      "input": "{\"success\":true,\"data\":{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"Pw0mQG24DK2Pzng2tlCWDA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"KU-cbu7Wx8h0C5TK\",\"ciphertext\":\"00-ZZj9T8XxEpEoSaXXahaN6jOuhIhOYMgG1h81HeT4xoWr3-I7kAeE5\"}}",
+      "expected": {
+        "ok": true,
+        "plaintext": "7b226572726f72223a22696e76616c696420616d6f756e74227d",
+        "content_type": "application/json"
+      }
+    },
+    {
+      "name": "client: HTTP status differs from AAD",
+      "transport": "body",
+      "context": {
+        "receiver": "client",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "GET",
+        "target": "/api/v1/accounts",
+        "status": 500,
+        "request_id": "Pw0mQG24DK2Pzng2tlCWDA",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_nonces": []
+      },
+      "input": "{\"success\":true,\"data\":{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"Pw0mQG24DK2Pzng2tlCWDA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"mW7oZcmPXPO0toup\",\"ciphertext\":\"HlE0cZd4-5Y7A2BEKZZLbPJfWRioa019tyc_VSQccA\"}}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_DECRYPTION_FAILED"
+      }
+    },
+    {
+      "name": "client: response for another request",
+      "transport": "body",
+      "context": {
+        "receiver": "client",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "GET",
+        "target": "/api/v1/accounts",
+        "status": 200,
+        "request_id": "z2HINSKCNmsIMQkp8OwsBg",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_nonces": []
+      },
+      "input": "{\"success\":true,\"data\":{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"Pw0mQG24DK2Pzng2tlCWDA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"mW7oZcmPXPO0toup\",\"ciphertext\":\"HlE0cZd4-5Y7A2BEKZZLbPJfWRioa019tyc_VSQccA\"}}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_RESPONSE_MISMATCH"
+      }
+    },
+    {
+      "name": "client: response for another session",
+      "transport": "body",
+      "context": {
+        "receiver": "client",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "GET",
+        "target": "/api/v1/accounts",
+        "status": 200,
+        "request_id": "Pw0mQG24DK2Pzng2tlCWDA",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_nonces": []
+      },
+      "input": "{\"success\":true,\"data\":{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"zmv5jDtOFoepTO1gzXGRSmMm\",\"key_id\":0,\"request_id\":\"Pw0mQG24DK2Pzng2tlCWDA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"9CX7pxUxif2oxZPg\",\"ciphertext\":\"XBu1rTC3bi0hgUmF1XoGTs2O7hLhFhGlat05_29OFg\"}}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_RESPONSE_MISMATCH"
+      }
+    },
+    {
+      "name": "client: request envelope reflected as response (direction confusion)",
+      "transport": "body",
+      "context": {
+        "receiver": "client",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "GET",
+        "target": "/api/v1/accounts",
+        "status": 200,
+        "request_id": "Pw0mQG24DK2Pzng2tlCWDA",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_nonces": []
+      },
+      "input": "{\"success\":true,\"data\":{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"Pw0mQG24DK2Pzng2tlCWDA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"SNbUYs2LJjtFhQbv\",\"ciphertext\":\"WbMQ1Pcnp6IIl6jIZ1zUs-fFGCtvmIA0LmKeXDhHuA\"}}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_DECRYPTION_FAILED"
+      }
+    },
+    {
+      "name": "client: response bound to a different target",
+      "transport": "body",
+      "context": {
+        "receiver": "client",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "GET",
+        "target": "/api/v1/admin",
+        "status": 200,
+        "request_id": "Pw0mQG24DK2Pzng2tlCWDA",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_nonces": []
+      },
+      "input": "{\"success\":true,\"data\":{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"Pw0mQG24DK2Pzng2tlCWDA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"mW7oZcmPXPO0toup\",\"ciphertext\":\"HlE0cZd4-5Y7A2BEKZZLbPJfWRioa019tyc_VSQccA\"}}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_DECRYPTION_FAILED"
+      }
+    },
+    {
+      "name": "client: nonce already seen",
+      "transport": "body",
+      "context": {
+        "receiver": "client",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "GET",
+        "target": "/api/v1/accounts",
+        "status": 200,
+        "request_id": "Pw0mQG24DK2Pzng2tlCWDA",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_nonces": [
+          [
+            0,
+            "mW7oZcmPXPO0toup"
+          ]
+        ]
+      },
+      "input": "{\"success\":true,\"data\":{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"Pw0mQG24DK2Pzng2tlCWDA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"mW7oZcmPXPO0toup\",\"ciphertext\":\"HlE0cZd4-5Y7A2BEKZZLbPJfWRioa019tyc_VSQccA\"}}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_REPLAY_DETECTED"
+      }
+    },
+    {
+      "name": "client: stale response",
+      "transport": "body",
+      "context": {
+        "receiver": "client",
+        "now": 1764930103,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "GET",
+        "target": "/api/v1/accounts",
+        "status": 200,
+        "request_id": "Pw0mQG24DK2Pzng2tlCWDA",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_nonces": []
+      },
+      "input": "{\"success\":true,\"data\":{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"Pw0mQG24DK2Pzng2tlCWDA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"mW7oZcmPXPO0toup\",\"ciphertext\":\"HlE0cZd4-5Y7A2BEKZZLbPJfWRioa019tyc_VSQccA\"}}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_STALE_REQUEST"
+      }
+    },
+    {
+      "name": "client: expired session",
+      "transport": "body",
+      "context": {
+        "receiver": "client",
+        "now": 1764930900,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "GET",
+        "target": "/api/v1/accounts",
+        "status": 200,
+        "request_id": "Pw0mQG24DK2Pzng2tlCWDA",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_nonces": []
+      },
+      "input": "{\"success\":true,\"data\":{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"Pw0mQG24DK2Pzng2tlCWDA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"mW7oZcmPXPO0toup\",\"ciphertext\":\"HlE0cZd4-5Y7A2BEKZZLbPJfWRioa019tyc_VSQccA\"}}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_SESSION_EXPIRED"
+      }
+    },
+    {
+      "name": "client: unsupported envelope version",
+      "transport": "body",
+      "context": {
+        "receiver": "client",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "GET",
+        "target": "/api/v1/accounts",
+        "status": 200,
+        "request_id": "Pw0mQG24DK2Pzng2tlCWDA",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_nonces": []
+      },
+      "input": "{\"success\":true,\"data\":{\"encrypted\":true,\"version\":2,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"Pw0mQG24DK2Pzng2tlCWDA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"mW7oZcmPXPO0toup\",\"ciphertext\":\"HlE0cZd4-5Y7A2BEKZZLbPJfWRioa019tyc_VSQccA\"}}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_PROTOCOL_ERROR"
+      }
+    },
+    {
+      "name": "client: unencrypted application data",
+      "transport": "body",
+      "context": {
+        "receiver": "client",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "GET",
+        "target": "/api/v1/accounts",
+        "status": 200,
+        "request_id": "Pw0mQG24DK2Pzng2tlCWDA",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_nonces": []
+      },
+      "input": "{\"accounts\":[]}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_PROTOCOL_ERROR"
+      }
+    },
+    {
+      "name": "client: success true without data",
+      "transport": "body",
+      "context": {
+        "receiver": "client",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "GET",
+        "target": "/api/v1/accounts",
+        "status": 200,
+        "request_id": "Pw0mQG24DK2Pzng2tlCWDA",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_nonces": []
+      },
+      "input": "{\"success\":true}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_PROTOCOL_ERROR"
+      }
+    },
+    {
+      "name": "client: protocol error from server",
+      "transport": "body",
+      "context": {
+        "receiver": "client",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "GET",
+        "target": "/api/v1/accounts",
+        "status": 200,
+        "request_id": "Pw0mQG24DK2Pzng2tlCWDA",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_nonces": []
+      },
+      "input": "{\"success\":false,\"error\":{\"code\":\"DSSC_SESSION_EXPIRED\",\"message\":\"The secure session has expired.\"}}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_SESSION_EXPIRED"
+      }
+    },
+    {
+      "name": "client: protocol error with unknown code",
+      "transport": "body",
+      "context": {
+        "receiver": "client",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "GET",
+        "target": "/api/v1/accounts",
+        "status": 200,
+        "request_id": "Pw0mQG24DK2Pzng2tlCWDA",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_nonces": []
+      },
+      "input": "{\"success\":false,\"error\":{\"code\":\"E_FAIL\",\"message\":\"x\"}}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_PROTOCOL_ERROR"
+      }
+    },
+    {
+      "name": "client: protocol error with extra field",
+      "transport": "body",
+      "context": {
+        "receiver": "client",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "GET",
+        "target": "/api/v1/accounts",
+        "status": 200,
+        "request_id": "Pw0mQG24DK2Pzng2tlCWDA",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_nonces": []
+      },
+      "input": "{\"success\":false,\"error\":{\"code\":\"DSSC_SESSION_EXPIRED\",\"message\":\"x\",\"detail\":\"y\"}}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_PROTOCOL_ERROR"
+      }
+    },
+    {
+      "name": "client: tag modified",
+      "transport": "body",
+      "context": {
+        "receiver": "client",
+        "now": 1764930042,
+        "replay_window": 60,
+        "max_plaintext": 1048576,
+        "max_messages": 1000000,
+        "method": "GET",
+        "target": "/api/v1/accounts",
+        "status": 200,
+        "request_id": "Pw0mQG24DK2Pzng2tlCWDA",
+        "sessions": [
+          {
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "revoked": false,
+            "message_count": 0
+          }
+        ],
+        "seen_nonces": []
+      },
+      "input": "{\"success\":true,\"data\":{\"encrypted\":true,\"version\":1,\"algorithm\":\"A256GCM\",\"session_id\":\"TkdcvEhdsGWti2fQd5lxK4GA\",\"key_id\":0,\"request_id\":\"Pw0mQG24DK2Pzng2tlCWDA\",\"timestamp\":1764930042,\"content_type\":\"application/json\",\"nonce\":\"mW7oZcmPXPO0toup\",\"ciphertext\":\"HlE0cZd4-5Y7A2BEKZZLbPJfWRipa019tyc_VSQccA\"}}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_DECRYPTION_FAILED"
+      }
+    }
+  ]
+}

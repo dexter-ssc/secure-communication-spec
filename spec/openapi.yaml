@@ -1,0 +1,237 @@
+openapi: 3.1.0
+info:
+  title: Dexter Secure Communication Protocol (DSSC/1) — protocol endpoints
+  version: 0.1.0
+  summary: Handshake and session endpoints, and the envelope formats used on protected routes.
+  description: |
+    Normative text: spec/PROTOCOL.md. This document describes the endpoints that
+    server SDKs mount under the configurable base path (default `/dssc/v1`) and the
+    request/response shapes used on application routes protected by DSSC/1.
+  license:
+    name: Apache-2.0
+    identifier: Apache-2.0
+servers:
+  - url: https://api.example.com
+paths:
+  /dssc/v1/handshake:
+    post:
+      operationId: handshake
+      summary: Establish a secure session (section 8).
+      description: |
+        Must carry the application's normal credentials (cookie, bearer token, ...).
+        Browser clients must send an `Origin` header listed in their registration.
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/HandshakeRequest' }
+      responses:
+        '200':
+          description: Session established.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HandshakeResponse' }
+        '400': { $ref: '#/components/responses/ProtocolError' }
+        '401': { $ref: '#/components/responses/ProtocolError' }
+        '403': { $ref: '#/components/responses/ProtocolError' }
+        '429': { $ref: '#/components/responses/ProtocolError' }
+        '500': { $ref: '#/components/responses/ProtocolError' }
+  /dssc/v1/session/close:
+    post:
+      operationId: closeSession
+      summary: Revoke the current session (section 17.2).
+      description: |
+        Protected request in header form (empty plaintext). The encrypted response
+        plaintext is `{"closed":true}`.
+      parameters:
+        - $ref: '#/components/parameters/DsscEnvelope'
+      responses:
+        '200':
+          description: Session revoked.
+          content:
+            application/vnd.dssc.envelope+json:
+              schema: { $ref: '#/components/schemas/EncryptedResponse' }
+        '400': { $ref: '#/components/responses/ProtocolError' }
+        '401': { $ref: '#/components/responses/ProtocolError' }
+        '409': { $ref: '#/components/responses/ProtocolError' }
+  /{protectedRoute}:
+    description: |
+      Any application route protected by the server SDK middleware. Shown here to
+      document the request and response shapes; it is not a real path.
+    parameters:
+      - name: protectedRoute
+        in: path
+        required: true
+        schema: { type: string }
+    post:
+      operationId: protectedRequestWithBody
+      summary: Protected request with a body (section 13.1).
+      requestBody:
+        required: true
+        content:
+          application/vnd.dssc.envelope+json:
+            schema: { $ref: '#/components/schemas/Envelope' }
+      responses:
+        default:
+          description: |
+            Application response, encrypted. The HTTP status is the application's
+            status and is authenticated through the AAD.
+          content:
+            application/vnd.dssc.envelope+json:
+              schema: { $ref: '#/components/schemas/EncryptedResponse' }
+        '401': { $ref: '#/components/responses/ProtocolError' }
+    get:
+      operationId: protectedRequestWithoutBody
+      summary: Protected request without a body (section 13.1, header form).
+      parameters:
+        - $ref: '#/components/parameters/DsscEnvelope'
+      responses:
+        default:
+          description: Application response, encrypted.
+          content:
+            application/vnd.dssc.envelope+json:
+              schema: { $ref: '#/components/schemas/EncryptedResponse' }
+        '401': { $ref: '#/components/responses/ProtocolError' }
+components:
+  parameters:
+    Origin:
+      name: Origin
+      in: header
+      required: false
+      schema: { type: string, examples: ['https://app.example.com'] }
+    DsscEnvelope:
+      name: DSSC-Envelope
+      in: header
+      required: true
+      description: base64url (no padding) of the UTF-8 JSON envelope. At most 2048 bytes.
+      schema: { type: string, maxLength: 2048, pattern: '^[A-Za-z0-9_-]+$' }
+  headers:
+    NoStore:
+      schema: { type: string, const: no-store }
+  responses:
+    ProtocolError:
+      description: Protocol-layer error (section 20). Never encrypted.
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ProtocolError' }
+  schemas:
+    Base64Url:
+      type: string
+      pattern: '^[A-Za-z0-9_-]*$'
+      description: base64url without padding, canonical encoding (section 4.1).
+    Identifier:
+      type: string
+      pattern: '^[A-Za-z0-9._-]{1,64}$'
+    SessionId:
+      type: string
+      pattern: '^[A-Za-z0-9_-]{24}$'
+    RequestId:
+      type: string
+      pattern: '^[A-Za-z0-9_-]{22}$'
+    UnixTime:
+      type: integer
+      minimum: 0
+      maximum: 9007199254740991
+    HandshakeRequest:
+      type: object
+      additionalProperties: false
+      required: [version, suite, client_id, client_public_key, client_nonce]
+      properties:
+        version: { type: integer, const: 1 }
+        suite: { type: string, const: P256-HKDF-SHA256-A256GCM }
+        client_id: { $ref: '#/components/schemas/Identifier' }
+        client_public_key:
+          allOf: [{ $ref: '#/components/schemas/Base64Url' }]
+          minLength: 87
+          maxLength: 87
+          description: 65-byte uncompressed P-256 point.
+        client_nonce:
+          allOf: [{ $ref: '#/components/schemas/Base64Url' }]
+          minLength: 43
+          maxLength: 43
+    HandshakeResponse:
+      type: object
+      additionalProperties: false
+      required: [success, data]
+      properties:
+        success: { type: boolean, const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [version, suite, session_id, server_public_key, server_nonce, issued_at, expires_at,
+                     rotation_interval, signing_key_id, signature]
+          properties:
+            version: { type: integer, const: 1 }
+            suite: { type: string, const: P256-HKDF-SHA256-A256GCM }
+            session_id: { $ref: '#/components/schemas/SessionId' }
+            server_public_key:
+              allOf: [{ $ref: '#/components/schemas/Base64Url' }]
+              minLength: 87
+              maxLength: 87
+            server_nonce:
+              allOf: [{ $ref: '#/components/schemas/Base64Url' }]
+              minLength: 43
+              maxLength: 43
+            issued_at: { $ref: '#/components/schemas/UnixTime' }
+            expires_at: { $ref: '#/components/schemas/UnixTime' }
+            rotation_interval: { type: integer, minimum: 1, maximum: 86400 }
+            signing_key_id: { $ref: '#/components/schemas/Identifier' }
+            signature:
+              allOf: [{ $ref: '#/components/schemas/Base64Url' }]
+              minLength: 86
+              maxLength: 86
+              description: 64-byte IEEE P1363 ECDSA signature (r ‖ s).
+    Envelope:
+      type: object
+      additionalProperties: false
+      required: [encrypted, version, algorithm, session_id, key_id, request_id, timestamp, content_type,
+                 nonce, ciphertext]
+      properties:
+        encrypted: { type: boolean, const: true }
+        version: { type: integer, const: 1 }
+        algorithm: { type: string, const: A256GCM }
+        session_id: { $ref: '#/components/schemas/SessionId' }
+        key_id: { type: integer, minimum: 0, maximum: 4294967295 }
+        request_id: { $ref: '#/components/schemas/RequestId' }
+        timestamp: { $ref: '#/components/schemas/UnixTime' }
+        content_type: { type: string, maxLength: 255, pattern: '^[\x20-\x7E]*$' }
+        nonce:
+          allOf: [{ $ref: '#/components/schemas/Base64Url' }]
+          minLength: 16
+          maxLength: 16
+        ciphertext:
+          allOf: [{ $ref: '#/components/schemas/Base64Url' }]
+          minLength: 22
+          description: AES-256-GCM ciphertext followed by the 16-byte tag.
+    EncryptedResponse:
+      type: object
+      additionalProperties: false
+      required: [success, data]
+      properties:
+        success: { type: boolean, const: true }
+        data: { $ref: '#/components/schemas/Envelope' }
+    ProtocolError:
+      type: object
+      additionalProperties: false
+      required: [success, error]
+      properties:
+        success: { type: boolean, const: false }
+        error:
+          type: object
+          additionalProperties: false
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum: [DSSC_MALFORMED_REQUEST, DSSC_UNSUPPORTED_VERSION, DSSC_UNSUPPORTED_ALGORITHM,
+                     DSSC_UNAUTHENTICATED, DSSC_SESSION_REQUIRED, DSSC_SESSION_INVALID, DSSC_SESSION_EXPIRED,
+                     DSSC_INVALID_KEY_ID, DSSC_UNKNOWN_CLIENT, DSSC_ORIGIN_NOT_ALLOWED, DSSC_STALE_REQUEST,
+                     DSSC_REPLAY_DETECTED, DSSC_DECRYPTION_FAILED, DSSC_PAYLOAD_TOO_LARGE, DSSC_RATE_LIMITED,
+                     DSSC_INTERNAL_ERROR]
+            message: { type: string }

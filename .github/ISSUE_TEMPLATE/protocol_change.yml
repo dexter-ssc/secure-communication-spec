@@ -1,0 +1,35 @@
+name: Protocol change
+description: Propose a change to DSSC wire formats, cryptography, limits or behaviour.
+labels: [protocol-change]
+body:
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivation
+      description: The problem this change solves.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: Proposed change
+      description: Exact normative text or byte layout.
+    validations:
+      required: true
+  - type: textarea
+    id: security
+    attributes:
+      label: Security impact
+      description: Effect on the threat model (docs/threat-model.md), new attack surface, downgrade risk.
+    validations:
+      required: true
+  - type: dropdown
+    id: compatibility
+    attributes:
+      label: Compatibility
+      options:
+        - Clarification only (no change to bytes or behaviour)
+        - Additive within version 1 (new vectors, optional behaviour)
+        - Requires a new protocol version
+    validations:
+      required: true

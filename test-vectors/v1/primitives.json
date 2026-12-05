@@ -1,0 +1,220 @@
+{
+  "protocol_version": 1,
+  "suite": "P256-HKDF-SHA256-A256GCM",
+  "description": "Known-answer tests for the primitives used by DSSC/1.",
+  "hkdf_sha256": [
+    {
+      "name": "RFC 5869 A.1",
+      "ikm": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+      "salt": "000102030405060708090a0b0c",
+      "info": "f0f1f2f3f4f5f6f7f8f9",
+      "length": 42,
+      "okm": "3cb25f25faacd57a90434f64d0362f2a2d2d0a90cf1a5a4c5db02d56ecc4c5bf34007208d5b887185865"
+    },
+    {
+      "name": "RFC 5869 A.2",
+      "ikm": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f",
+      "salt": "606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeaf",
+      "info": "b0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "length": 82,
+      "okm": "b11e398dc80327a1c8e7f78c596a49344f012eda2d4efad8a050cc4c19afa97c59045a99cac7827271cb41c65e590e09da3275600c2f09b8367793a9aca3db71cc30c58179ec3e87c14c01d5c1f3434f1d87"
+    },
+    {
+      "name": "RFC 5869 A.3",
+      "ikm": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+      "salt": "",
+      "info": "",
+      "length": 42,
+      "okm": "8da4e775a563c18f715f802a063c5a31b8a11f5c5ee1879ec3454e5f3c738d2d9d201395faa4b61a96c8"
+    }
+  ],
+  "aes_256_gcm": [
+    {
+      "name": "GCM spec test case 13",
+      "key": "0000000000000000000000000000000000000000000000000000000000000000",
+      "nonce": "000000000000000000000000",
+      "aad": "",
+      "plaintext": "",
+      "ciphertext": "",
+      "tag": "530f8afbc74536b9a963b4f1c4cb738b"
+    },
+    {
+      "name": "GCM spec test case 14",
+      "key": "0000000000000000000000000000000000000000000000000000000000000000",
+      "nonce": "000000000000000000000000",
+      "aad": "",
+      "plaintext": "00000000000000000000000000000000",
+      "ciphertext": "cea7403d4d606b6e074ec5d3baf39d18",
+      "tag": "d0d1c8a799996bf0265b98b5d48ab919"
+    },
+    {
+      "name": "GCM spec test case 16",
+      "key": "feffe9928665731c6d6a8f9467308308feffe9928665731c6d6a8f9467308308",
+      "nonce": "cafebabefacedbaddecaf888",
+      "aad": "feedfacedeadbeeffeedfacedeadbeefabaddad2",
+      "plaintext": "d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39",
+      "ciphertext": "522dc1f099567d07f47f37a32a84427d643a8cdcbfe5c0c97598a2bd2555d1aa8cb08e48590dbb3da7b08b1056828838c5f61e6393ba7a0abcc9f662",
+      "tag": "76fc6ece0f4e1768cddf8853bb2d551b"
+    }
+  ],
+  "ecdh_p256": [
+    {
+      "name": "valid",
+      "private_key": "1c5fa5e505ff836d8ba4cb8698559dba9ff90b37410895372f4d208beb3308a1",
+      "public_key": "BBwmf-CvzrpvHy-9p_A4heAj9Nb6tQap7BUNxs6yFJMK-Tri2KR65ePwBSPUfZdHiQcOYDK0iPT-dyPaOuvRRtg",
+      "valid": true,
+      "shared_secret": "a45ec1b7b9a40d81bd91c35bfe81d195f154b301e9823ac0c8f1be258cdf2e84"
+    },
+    {
+      "name": "point not on curve",
+      "private_key": "1c5fa5e505ff836d8ba4cb8698559dba9ff90b37410895372f4d208beb3308a1",
+      "public_key": "BBwmf-CvzrpvHy-9p_A4heAj9Nb6tQap7BUNxs6yFJMK-Tri2KR65ePwBSPUfZdHiQcOYDK0iPT-dyPaOuvRRtk",
+      "valid": false
+    },
+    {
+      "name": "compressed point",
+      "private_key": "1c5fa5e505ff836d8ba4cb8698559dba9ff90b37410895372f4d208beb3308a1",
+      "public_key": "Ahwmf-CvzrpvHy-9p_A4heAj9Nb6tQap7BUNxs6yFJMK",
+      "valid": false
+    },
+    {
+      "name": "point at infinity encoding",
+      "private_key": "1c5fa5e505ff836d8ba4cb8698559dba9ff90b37410895372f4d208beb3308a1",
+      "public_key": "AA",
+      "valid": false
+    },
+    {
+      "name": "65 zero bytes after prefix",
+      "private_key": "1c5fa5e505ff836d8ba4cb8698559dba9ff90b37410895372f4d208beb3308a1",
+      "public_key": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "valid": false
+    }
+  ],
+  "ecdsa_p256_sha256_p1363": [
+    {
+      "name": "valid",
+      "public_key": "BHnujpoTvm2MISBTBgN7NPo7ICpSZOnB5LrCKwGi-nWUWMmiAP5ziQbkGNTZWuRuC-xCOhMy76tQiRuC90xEcvg",
+      "message": "445353432f312045434453412074657374206d657373616765",
+      "signature": "648NbBH1B4UbMiXHF22wGjFeNE7zwRP_YH1tjR_b7zvkl2id6Z15WFvz9JxB4GabhoPSLWlNDVSKX8Ri59o5xA",
+      "valid": true
+    },
+    {
+      "name": "modified signature",
+      "public_key": "BHnujpoTvm2MISBTBgN7NPo7ICpSZOnB5LrCKwGi-nWUWMmiAP5ziQbkGNTZWuRuC-xCOhMy76tQiRuC90xEcvg",
+      "message": "445353432f312045434453412074657374206d657373616765",
+      "signature": "648NbBH1B4UbMmXHF22wGjFeNE7zwRP_YH1tjR_b7zvkl2id6Z15WFvz9JxB4GabhoPSLWlNDVSKX8Ri59o5xA",
+      "valid": false
+    },
+    {
+      "name": "modified message",
+      "public_key": "BHnujpoTvm2MISBTBgN7NPo7ICpSZOnB5LrCKwGi-nWUWMmiAP5ziQbkGNTZWuRuC-xCOhMy76tQiRuC90xEcvg",
+      "message": "445353432f312045434453412074657374206d65737361676521",
+      "signature": "648NbBH1B4UbMiXHF22wGjFeNE7zwRP_YH1tjR_b7zvkl2id6Z15WFvz9JxB4GabhoPSLWlNDVSKX8Ri59o5xA",
+      "valid": false
+    },
+    {
+      "name": "wrong key",
+      "public_key": "BLBf8nwK1Oz3eXCmH6JESY7sVphx6zDW0JWfQlLdc9xH9kiSpxmCKulcp9e20vKP9vKyhhxUeFFduYUgJe2B_GI",
+      "message": "445353432f312045434453412074657374206d657373616765",
+      "signature": "648NbBH1B4UbMiXHF22wGjFeNE7zwRP_YH1tjR_b7zvkl2id6Z15WFvz9JxB4GabhoPSLWlNDVSKX8Ri59o5xA",
+      "valid": false
+    },
+    {
+      "name": "63-byte signature",
+      "public_key": "BHnujpoTvm2MISBTBgN7NPo7ICpSZOnB5LrCKwGi-nWUWMmiAP5ziQbkGNTZWuRuC-xCOhMy76tQiRuC90xEcvg",
+      "message": "445353432f312045434453412074657374206d657373616765",
+      "signature": "648NbBH1B4UbMiXHF22wGjFeNE7zwRP_YH1tjR_b7zvkl2id6Z15WFvz9JxB4GabhoPSLWlNDVSKX8Ri59o5",
+      "valid": false
+    },
+    {
+      "name": "DER-encoded signature",
+      "public_key": "BHnujpoTvm2MISBTBgN7NPo7ICpSZOnB5LrCKwGi-nWUWMmiAP5ziQbkGNTZWuRuC-xCOhMy76tQiRuC90xEcvg",
+      "message": "445353432f312045434453412074657374206d657373616765",
+      "signature": "MEYCIQDrjw1sEfUHhRsyJccXbbAaMV40TvPBE_9gfW2NH9vvOwIhAOSXaJ3pnXlYW_P0nEHgZpuGg9ItaU0NVIpfxGLn2jnE",
+      "valid": false
+    }
+  ],
+  "base64url": [
+    {
+      "input": "",
+      "valid": true,
+      "bytes": ""
+    },
+    {
+      "input": "AA",
+      "valid": true,
+      "bytes": "00"
+    },
+    {
+      "input": "AAE",
+      "valid": true,
+      "bytes": "0001"
+    },
+    {
+      "input": "AAEC",
+      "valid": true,
+      "bytes": "000102"
+    },
+    {
+      "input": "-_-_",
+      "valid": true,
+      "bytes": "fbffbf"
+    },
+    {
+      "input": "AA==",
+      "valid": false
+    },
+    {
+      "input": "AA=",
+      "valid": false
+    },
+    {
+      "input": "A",
+      "valid": false
+    },
+    {
+      "input": "AB",
+      "valid": false,
+      "note": "non-zero unused bits"
+    },
+    {
+      "input": "AAF",
+      "valid": false,
+      "note": "non-zero unused bits"
+    },
+    {
+      "input": "+/+/",
+      "valid": false,
+      "note": "standard alphabet"
+    },
+    {
+      "input": "AA AA",
+      "valid": false
+    },
+    {
+      "input": "AA\nAA",
+      "valid": false
+    },
+    {
+      "input": "AA.A",
+      "valid": false
+    }
+  ],
+  "length_prefix": [
+    {
+      "name": "LP of label",
+      "input_utf8": "DSSC/1 envelope",
+      "encoded": "0000000f445353432f3120656e76656c6f7065"
+    },
+    {
+      "name": "LP of empty",
+      "input_utf8": "",
+      "encoded": "00000000"
+    },
+    {
+      "name": "LP of non-ASCII",
+      "input_utf8": "سلام",
+      "encoded": "00000008d8b3d984d8a7d985"
+    }
+  ]
+}

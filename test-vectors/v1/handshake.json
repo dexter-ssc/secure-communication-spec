@@ -1,0 +1,129 @@
+{
+  "protocol_version": 1,
+  "suite": "P256-HKDF-SHA256-A256GCM",
+  "description": "Complete deterministic handshake. Ephemeral keys, nonces and session_id are fixed; implementations inject them through test-only hooks. The signature is RFC 6979 deterministic; implementations that sign with random k produce a different but equally valid signature and must compare by verification.",
+  "inputs": {
+    "client_ephemeral_private_key": "e98d13ca25d29636b583e459e7b94a75b6491d305fc4e43fd60c0c6871ff0e20",
+    "client_ephemeral_public_key": "BACsYc8w4vjRrFQGPDNMDaZI56PVYAQ8_lncEYNTStDLqKwYpKTc4XpU5zyv1iB9_0l-YCAmXzl7JlokYx_QC4w",
+    "client_nonce": "AjkEO1GYRR8q31zF5G3l2cYqqQoKDlQR3DnIdVzfUU0",
+    "client_id": "web-client-01",
+    "server_ephemeral_private_key": "6d224cd24a382564d698a22b37fae64e3daf667bcddec534f4ff79156e9de3ff",
+    "server_ephemeral_public_key": "BDkPPOvuedLGvI64xWI9RF-_EU6vD2iZLXah2It-HACihYXstxzjaV2u4kMN0YA8W2De3oE9RxbhVxhrL_SNljI",
+    "server_nonce": "GOcsRfp67S8RIZGQD5skpDQ2GRSRrKsmOLAtxN--8bE",
+    "server_signing_private_key": "6cf2239b8753cdc2f5b2341495544f2854e0b693443018e2b3d7a278c38d37c4",
+    "server_signing_public_key": "BHnujpoTvm2MISBTBgN7NPo7ICpSZOnB5LrCKwGi-nWUWMmiAP5ziQbkGNTZWuRuC-xCOhMy76tQiRuC90xEcvg",
+    "signing_key_id": "srv-2026-12",
+    "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+    "issued_at": 1764930000,
+    "expires_at": 1764930900,
+    "rotation_interval": 300
+  },
+  "handshake_request": {
+    "version": 1,
+    "suite": "P256-HKDF-SHA256-A256GCM",
+    "client_id": "web-client-01",
+    "client_public_key": "BACsYc8w4vjRrFQGPDNMDaZI56PVYAQ8_lncEYNTStDLqKwYpKTc4XpU5zyv1iB9_0l-YCAmXzl7JlokYx_QC4w",
+    "client_nonce": "AjkEO1GYRR8q31zF5G3l2cYqqQoKDlQR3DnIdVzfUU0"
+  },
+  "handshake_response": {
+    "success": true,
+    "data": {
+      "version": 1,
+      "suite": "P256-HKDF-SHA256-A256GCM",
+      "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+      "server_public_key": "BDkPPOvuedLGvI64xWI9RF-_EU6vD2iZLXah2It-HACihYXstxzjaV2u4kMN0YA8W2De3oE9RxbhVxhrL_SNljI",
+      "server_nonce": "GOcsRfp67S8RIZGQD5skpDQ2GRSRrKsmOLAtxN--8bE",
+      "issued_at": 1764930000,
+      "expires_at": 1764930900,
+      "rotation_interval": 300,
+      "signing_key_id": "srv-2026-12",
+      "signature": "3jTCWfgrN7p8ac2wE8sTFHl5DO9AnOw9geOFnnIIvP1Rms2mDG_7ki59Ec8zkCvAGMt-N-r4NFGV87BTOaa9OQ"
+    }
+  },
+  "intermediate": {
+    "transcript_input": "00000010445353432f312068616e647368616b650000000100000018503235362d484b44462d5348413235362d4132353647434d0000000d7765622d636c69656e742d3031000000410400ac61cf30e2f8d1ac54063c334c0da648e7a3d560043cfe59dc1183534ad0cba8ac18a4a4dce17a54e73cafd6207dff497e6020265f397b265a24631fd00b8c000000200239043b5198451f2adf5cc5e46de5d9c62aa90a0a0e5411dc39c8755cdf514d0000004104390f3cebee79d2c6bc8eb8c5623d445fbf114eaf0f68992d76a1d88b7e1c00a28585ecb71ce3695daee2430dd1803c5b60dede813d4716e157186b2ff48d96320000002018e72c45fa7aed2f112191900f9b24a43436191491acab2638b02dc4dfbef1b100000018546b646376456864734757746932665164356c784b344741000000006932b1d0000000006932b5540000012c0000000b7372762d323032362d3132",
+    "transcript_hash": "1cb9bf74cdb653e1ebfae57a45113b666612ea8d61441c2264206d5e8e0f5294",
+    "signature_input": "00000017445353432f3120736572766572207369676e61747572651cb9bf74cdb653e1ebfae57a45113b666612ea8d61441c2264206d5e8e0f5294",
+    "shared_secret": "3953339e0749cfc35d85484e21d6b4c434f5b9a738ead2d20621a67448ead002",
+    "master_salt": "0239043b5198451f2adf5cc5e46de5d9c62aa90a0a0e5411dc39c8755cdf514d18e72c45fa7aed2f112191900f9b24a43436191491acab2638b02dc4dfbef1b1",
+    "master_info": "0000000d445353432f31206d61737465721cb9bf74cdb653e1ebfae57a45113b666612ea8d61441c2264206d5e8e0f5294",
+    "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+    "traffic_key_info_c2s_0": "00000012445353432f312074726166666963206b65790000000363327300000000"
+  },
+  "traffic_keys": {
+    "c2s/0": "dc5101f0ec8da5dedf952bc93d558325bfecb7f3ce90f27f48eb62da0e4622c2",
+    "c2s/1": "750feb7c07cf77714244ffc2c8c7dd687b7e3c2f99c93c289a3e3dce816df6dc",
+    "c2s/2": "8d0e37ad5cc66afe3a9ffc4be9c0a6d5ad6189929683c1521f3d2fe95061fb62",
+    "s2c/0": "c9e208f0222c1636354e5a753792e3711d905f19ef886b6075576ef8f52e902f",
+    "s2c/1": "d2f50e9745495e78a80415f6ce4e97c50df2e55a5b285b5fdb34f5a9eb4a5737",
+    "s2c/2": "69927bf80224e5e56c179ac7071f6030a38588139a264eaab46efe2959c13cbe"
+  },
+  "epochs": {
+    "max_epoch": 2,
+    "cases": [
+      {
+        "now": 1764929995,
+        "epoch": 0,
+        "sender_key_id": 0,
+        "acceptable_key_ids": [
+          0,
+          1
+        ]
+      },
+      {
+        "now": 1764930000,
+        "epoch": 0,
+        "sender_key_id": 0,
+        "acceptable_key_ids": [
+          0,
+          1
+        ]
+      },
+      {
+        "now": 1764930299,
+        "epoch": 0,
+        "sender_key_id": 0,
+        "acceptable_key_ids": [
+          0,
+          1
+        ]
+      },
+      {
+        "now": 1764930300,
+        "epoch": 1,
+        "sender_key_id": 1,
+        "acceptable_key_ids": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "now": 1764930600,
+        "epoch": 2,
+        "sender_key_id": 2,
+        "acceptable_key_ids": [
+          1,
+          2
+        ]
+      },
+      {
+        "now": 1764930899,
+        "epoch": 2,
+        "sender_key_id": 2,
+        "acceptable_key_ids": [
+          1,
+          2
+        ]
+      },
+      {
+        "now": 1764931000,
+        "epoch": 3,
+        "sender_key_id": 2,
+        "acceptable_key_ids": [
+          2
+        ]
+      }
+    ]
+  }
+}

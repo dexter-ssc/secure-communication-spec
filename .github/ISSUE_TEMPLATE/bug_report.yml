@@ -1,0 +1,32 @@
+name: Specification defect
+description: Ambiguity, contradiction or error in the specification, vectors or tools.
+labels: [defect]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not report security vulnerabilities here. Use **Security → Report a vulnerability** instead.
+  - type: input
+    id: location
+    attributes:
+      label: Location
+      description: Section of spec/PROTOCOL.md, vector file and case name, or tool.
+      placeholder: "PROTOCOL.md §12.1, receive.json 'server: target differs from AAD'"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is wrong or ambiguous, and how two implementations could disagree.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed resolution
+  - type: input
+    id: release
+    attributes:
+      label: Specification release
+      placeholder: "0.1.0"

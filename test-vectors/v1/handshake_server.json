@@ -1,0 +1,301 @@
+{
+  "protocol_version": 1,
+  "suite": "P256-HKDF-SHA256-A256GCM",
+  "description": "Server-side handshake request processing (section 8.3). Rate limiting is not covered. Successful cases list the expected response; the signature must be checked by verification with server_signing_public_key, not by equality.",
+  "registry": {
+    "web-client-01": {
+      "type": "browser",
+      "allowed_origins": [
+        "https://app.example.com"
+      ],
+      "allow_unauthenticated": false,
+      "enabled": true
+    },
+    "svc-ledger": {
+      "type": "service",
+      "allowed_origins": [],
+      "allow_unauthenticated": false,
+      "enabled": true
+    },
+    "public-web": {
+      "type": "browser",
+      "allowed_origins": [
+        "https://app.example.com"
+      ],
+      "allow_unauthenticated": true,
+      "enabled": true
+    },
+    "disabled-client": {
+      "type": "browser",
+      "allowed_origins": [
+        "https://app.example.com"
+      ],
+      "allow_unauthenticated": false,
+      "enabled": false
+    }
+  },
+  "server": {
+    "now": 1764930000,
+    "session_ttl": 900,
+    "rotation_interval": 300,
+    "signing_key_id": "srv-2026-12",
+    "server_signing_private_key": "6cf2239b8753cdc2f5b2341495544f2854e0b693443018e2b3d7a278c38d37c4",
+    "server_signing_public_key": "BHnujpoTvm2MISBTBgN7NPo7ICpSZOnB5LrCKwGi-nWUWMmiAP5ziQbkGNTZWuRuC-xCOhMy76tQiRuC90xEcvg",
+    "server_ephemeral_private_key": "6d224cd24a382564d698a22b37fae64e3daf667bcddec534f4ff79156e9de3ff",
+    "server_nonce": "GOcsRfp67S8RIZGQD5skpDQ2GRSRrKsmOLAtxN--8bE",
+    "session_id": "TkdcvEhdsGWti2fQd5lxK4GA"
+  },
+  "cases": [
+    {
+      "name": "valid browser client",
+      "origin": "https://app.example.com",
+      "subject": "user-1001",
+      "request": "{\"version\":1,\"suite\":\"P256-HKDF-SHA256-A256GCM\",\"client_id\":\"web-client-01\",\"client_public_key\":\"BACsYc8w4vjRrFQGPDNMDaZI56PVYAQ8_lncEYNTStDLqKwYpKTc4XpU5zyv1iB9_0l-YCAmXzl7JlokYx_QC4w\",\"client_nonce\":\"AjkEO1GYRR8q31zF5G3l2cYqqQoKDlQR3DnIdVzfUU0\"}",
+      "expected": {
+        "ok": true,
+        "response": {
+          "success": true,
+          "data": {
+            "version": 1,
+            "suite": "P256-HKDF-SHA256-A256GCM",
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "server_public_key": "BDkPPOvuedLGvI64xWI9RF-_EU6vD2iZLXah2It-HACihYXstxzjaV2u4kMN0YA8W2De3oE9RxbhVxhrL_SNljI",
+            "server_nonce": "GOcsRfp67S8RIZGQD5skpDQ2GRSRrKsmOLAtxN--8bE",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "signing_key_id": "srv-2026-12",
+            "signature": "3jTCWfgrN7p8ac2wE8sTFHl5DO9AnOw9geOFnnIIvP1Rms2mDG_7ki59Ec8zkCvAGMt-N-r4NFGV87BTOaa9OQ"
+          }
+        },
+        "master": "c81e79304e7d226f946daae30fb115b2392738566c9b8ba9f7c89b7574826fb0",
+        "subject": "user-1001",
+        "client_id": "web-client-01"
+      }
+    },
+    {
+      "name": "valid service client without origin",
+      "origin": null,
+      "subject": "user-1001",
+      "request": "{\"version\":1,\"suite\":\"P256-HKDF-SHA256-A256GCM\",\"client_id\":\"svc-ledger\",\"client_public_key\":\"BACsYc8w4vjRrFQGPDNMDaZI56PVYAQ8_lncEYNTStDLqKwYpKTc4XpU5zyv1iB9_0l-YCAmXzl7JlokYx_QC4w\",\"client_nonce\":\"AjkEO1GYRR8q31zF5G3l2cYqqQoKDlQR3DnIdVzfUU0\"}",
+      "expected": {
+        "ok": true,
+        "response": {
+          "success": true,
+          "data": {
+            "version": 1,
+            "suite": "P256-HKDF-SHA256-A256GCM",
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "server_public_key": "BDkPPOvuedLGvI64xWI9RF-_EU6vD2iZLXah2It-HACihYXstxzjaV2u4kMN0YA8W2De3oE9RxbhVxhrL_SNljI",
+            "server_nonce": "GOcsRfp67S8RIZGQD5skpDQ2GRSRrKsmOLAtxN--8bE",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "signing_key_id": "srv-2026-12",
+            "signature": "GLDuBga5HsdqXawePZZtXLTFFPkuKohch1aVBNvrAV8BFS1giNKQKaAO87z2h4HoeZ8KszxCYRH1risvYgUKOA"
+          }
+        },
+        "master": "501d70d126dd455bc03aa9662d11757251109a83ccfe063e2ce738bf62ee4d85",
+        "subject": "user-1001",
+        "client_id": "svc-ledger"
+      }
+    },
+    {
+      "name": "unauthenticated allowed by registration",
+      "origin": "https://app.example.com",
+      "subject": null,
+      "request": "{\"version\":1,\"suite\":\"P256-HKDF-SHA256-A256GCM\",\"client_id\":\"public-web\",\"client_public_key\":\"BACsYc8w4vjRrFQGPDNMDaZI56PVYAQ8_lncEYNTStDLqKwYpKTc4XpU5zyv1iB9_0l-YCAmXzl7JlokYx_QC4w\",\"client_nonce\":\"AjkEO1GYRR8q31zF5G3l2cYqqQoKDlQR3DnIdVzfUU0\"}",
+      "expected": {
+        "ok": true,
+        "response": {
+          "success": true,
+          "data": {
+            "version": 1,
+            "suite": "P256-HKDF-SHA256-A256GCM",
+            "session_id": "TkdcvEhdsGWti2fQd5lxK4GA",
+            "server_public_key": "BDkPPOvuedLGvI64xWI9RF-_EU6vD2iZLXah2It-HACihYXstxzjaV2u4kMN0YA8W2De3oE9RxbhVxhrL_SNljI",
+            "server_nonce": "GOcsRfp67S8RIZGQD5skpDQ2GRSRrKsmOLAtxN--8bE",
+            "issued_at": 1764930000,
+            "expires_at": 1764930900,
+            "rotation_interval": 300,
+            "signing_key_id": "srv-2026-12",
+            "signature": "pY_cArBkEvhEN_bPBLaFnibXelWN1jfNnIgZwjV4epbLC7VfJSLowKnQKRM8yLUWHnDoG8N_NdnlrpbFtLmdPA"
+          }
+        },
+        "master": "0f40c72bd1851e67de5d0cfe81f019e388cbd9d3323f78211e4952916ed56fe5",
+        "subject": "",
+        "client_id": "public-web"
+      }
+    },
+    {
+      "name": "unsupported version",
+      "origin": "https://app.example.com",
+      "subject": "user-1001",
+      "request": "{\"version\":2,\"suite\":\"P256-HKDF-SHA256-A256GCM\",\"client_id\":\"web-client-01\",\"client_public_key\":\"BACsYc8w4vjRrFQGPDNMDaZI56PVYAQ8_lncEYNTStDLqKwYpKTc4XpU5zyv1iB9_0l-YCAmXzl7JlokYx_QC4w\",\"client_nonce\":\"AjkEO1GYRR8q31zF5G3l2cYqqQoKDlQR3DnIdVzfUU0\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_UNSUPPORTED_VERSION"
+      }
+    },
+    {
+      "name": "unsupported suite",
+      "origin": "https://app.example.com",
+      "subject": "user-1001",
+      "request": "{\"version\":1,\"suite\":\"X25519-HKDF-SHA256-A256GCM\",\"client_id\":\"web-client-01\",\"client_public_key\":\"BACsYc8w4vjRrFQGPDNMDaZI56PVYAQ8_lncEYNTStDLqKwYpKTc4XpU5zyv1iB9_0l-YCAmXzl7JlokYx_QC4w\",\"client_nonce\":\"AjkEO1GYRR8q31zF5G3l2cYqqQoKDlQR3DnIdVzfUU0\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_UNSUPPORTED_ALGORITHM"
+      }
+    },
+    {
+      "name": "unknown client",
+      "origin": "https://app.example.com",
+      "subject": "user-1001",
+      "request": "{\"version\":1,\"suite\":\"P256-HKDF-SHA256-A256GCM\",\"client_id\":\"unknown-client\",\"client_public_key\":\"BACsYc8w4vjRrFQGPDNMDaZI56PVYAQ8_lncEYNTStDLqKwYpKTc4XpU5zyv1iB9_0l-YCAmXzl7JlokYx_QC4w\",\"client_nonce\":\"AjkEO1GYRR8q31zF5G3l2cYqqQoKDlQR3DnIdVzfUU0\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_UNKNOWN_CLIENT"
+      }
+    },
+    {
+      "name": "disabled client",
+      "origin": "https://app.example.com",
+      "subject": "user-1001",
+      "request": "{\"version\":1,\"suite\":\"P256-HKDF-SHA256-A256GCM\",\"client_id\":\"disabled-client\",\"client_public_key\":\"BACsYc8w4vjRrFQGPDNMDaZI56PVYAQ8_lncEYNTStDLqKwYpKTc4XpU5zyv1iB9_0l-YCAmXzl7JlokYx_QC4w\",\"client_nonce\":\"AjkEO1GYRR8q31zF5G3l2cYqqQoKDlQR3DnIdVzfUU0\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_UNKNOWN_CLIENT"
+      }
+    },
+    {
+      "name": "browser client without origin",
+      "origin": null,
+      "subject": "user-1001",
+      "request": "{\"version\":1,\"suite\":\"P256-HKDF-SHA256-A256GCM\",\"client_id\":\"web-client-01\",\"client_public_key\":\"BACsYc8w4vjRrFQGPDNMDaZI56PVYAQ8_lncEYNTStDLqKwYpKTc4XpU5zyv1iB9_0l-YCAmXzl7JlokYx_QC4w\",\"client_nonce\":\"AjkEO1GYRR8q31zF5G3l2cYqqQoKDlQR3DnIdVzfUU0\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_ORIGIN_NOT_ALLOWED"
+      }
+    },
+    {
+      "name": "origin not allowed",
+      "origin": "https://evil.example",
+      "subject": "user-1001",
+      "request": "{\"version\":1,\"suite\":\"P256-HKDF-SHA256-A256GCM\",\"client_id\":\"web-client-01\",\"client_public_key\":\"BACsYc8w4vjRrFQGPDNMDaZI56PVYAQ8_lncEYNTStDLqKwYpKTc4XpU5zyv1iB9_0l-YCAmXzl7JlokYx_QC4w\",\"client_nonce\":\"AjkEO1GYRR8q31zF5G3l2cYqqQoKDlQR3DnIdVzfUU0\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_ORIGIN_NOT_ALLOWED"
+      }
+    },
+    {
+      "name": "origin differs only by port",
+      "origin": "https://app.example.com:8443",
+      "subject": "user-1001",
+      "request": "{\"version\":1,\"suite\":\"P256-HKDF-SHA256-A256GCM\",\"client_id\":\"web-client-01\",\"client_public_key\":\"BACsYc8w4vjRrFQGPDNMDaZI56PVYAQ8_lncEYNTStDLqKwYpKTc4XpU5zyv1iB9_0l-YCAmXzl7JlokYx_QC4w\",\"client_nonce\":\"AjkEO1GYRR8q31zF5G3l2cYqqQoKDlQR3DnIdVzfUU0\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_ORIGIN_NOT_ALLOWED"
+      }
+    },
+    {
+      "name": "no authenticated subject",
+      "origin": "https://app.example.com",
+      "subject": null,
+      "request": "{\"version\":1,\"suite\":\"P256-HKDF-SHA256-A256GCM\",\"client_id\":\"web-client-01\",\"client_public_key\":\"BACsYc8w4vjRrFQGPDNMDaZI56PVYAQ8_lncEYNTStDLqKwYpKTc4XpU5zyv1iB9_0l-YCAmXzl7JlokYx_QC4w\",\"client_nonce\":\"AjkEO1GYRR8q31zF5G3l2cYqqQoKDlQR3DnIdVzfUU0\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_UNAUTHENTICATED"
+      }
+    },
+    {
+      "name": "client public key not on curve",
+      "origin": "https://app.example.com",
+      "subject": "user-1001",
+      "request": "{\"version\":1,\"suite\":\"P256-HKDF-SHA256-A256GCM\",\"client_id\":\"web-client-01\",\"client_public_key\":\"BACsYc8w4vjRrFQGPDNMDaZI56PVYAQ8_lncEYNTStDLqKwYpKTc4XtU5zyv1iB9_0l-YCAmXzl7JlokYx_QC4w\",\"client_nonce\":\"AjkEO1GYRR8q31zF5G3l2cYqqQoKDlQR3DnIdVzfUU0\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_MALFORMED_REQUEST"
+      }
+    },
+    {
+      "name": "compressed client public key",
+      "origin": "https://app.example.com",
+      "subject": "user-1001",
+      "request": "{\"version\":1,\"suite\":\"P256-HKDF-SHA256-A256GCM\",\"client_id\":\"web-client-01\",\"client_public_key\":\"AgCsYc8w4vjRrFQGPDNMDaZI56PVYAQ8_lncEYNTStDL\",\"client_nonce\":\"AjkEO1GYRR8q31zF5G3l2cYqqQoKDlQR3DnIdVzfUU0\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_MALFORMED_REQUEST"
+      }
+    },
+    {
+      "name": "client nonce of 31 bytes",
+      "origin": "https://app.example.com",
+      "subject": "user-1001",
+      "request": "{\"version\":1,\"suite\":\"P256-HKDF-SHA256-A256GCM\",\"client_id\":\"web-client-01\",\"client_public_key\":\"BACsYc8w4vjRrFQGPDNMDaZI56PVYAQ8_lncEYNTStDLqKwYpKTc4XpU5zyv1iB9_0l-YCAmXzl7JlokYx_QC4w\",\"client_nonce\":\"AjkEO1GYRR8q31zF5G3l2cYqqQoKDlQR3DnIdVzfUQ\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_MALFORMED_REQUEST"
+      }
+    },
+    {
+      "name": "client id with invalid characters",
+      "origin": "https://app.example.com",
+      "subject": "user-1001",
+      "request": "{\"version\":1,\"suite\":\"P256-HKDF-SHA256-A256GCM\",\"client_id\":\"web client\",\"client_public_key\":\"BACsYc8w4vjRrFQGPDNMDaZI56PVYAQ8_lncEYNTStDLqKwYpKTc4XpU5zyv1iB9_0l-YCAmXzl7JlokYx_QC4w\",\"client_nonce\":\"AjkEO1GYRR8q31zF5G3l2cYqqQoKDlQR3DnIdVzfUU0\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_MALFORMED_REQUEST"
+      }
+    },
+    {
+      "name": "unknown field",
+      "origin": "https://app.example.com",
+      "subject": "user-1001",
+      "request": "{\"version\":1,\"suite\":\"P256-HKDF-SHA256-A256GCM\",\"client_id\":\"web-client-01\",\"client_public_key\":\"BACsYc8w4vjRrFQGPDNMDaZI56PVYAQ8_lncEYNTStDLqKwYpKTc4XpU5zyv1iB9_0l-YCAmXzl7JlokYx_QC4w\",\"client_nonce\":\"AjkEO1GYRR8q31zF5G3l2cYqqQoKDlQR3DnIdVzfUU0\",\"debug\":true}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_MALFORMED_REQUEST"
+      }
+    },
+    {
+      "name": "missing field",
+      "origin": "https://app.example.com",
+      "subject": "user-1001",
+      "request": "{\"version\":1,\"suite\":\"P256-HKDF-SHA256-A256GCM\",\"client_id\":\"web-client-01\",\"client_public_key\":\"BACsYc8w4vjRrFQGPDNMDaZI56PVYAQ8_lncEYNTStDLqKwYpKTc4XpU5zyv1iB9_0l-YCAmXzl7JlokYx_QC4w\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_MALFORMED_REQUEST"
+      }
+    },
+    {
+      "name": "version as string",
+      "origin": "https://app.example.com",
+      "subject": "user-1001",
+      "request": "{\"version\":\"1\",\"suite\":\"P256-HKDF-SHA256-A256GCM\",\"client_id\":\"web-client-01\",\"client_public_key\":\"BACsYc8w4vjRrFQGPDNMDaZI56PVYAQ8_lncEYNTStDLqKwYpKTc4XpU5zyv1iB9_0l-YCAmXzl7JlokYx_QC4w\",\"client_nonce\":\"AjkEO1GYRR8q31zF5G3l2cYqqQoKDlQR3DnIdVzfUU0\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_MALFORMED_REQUEST"
+      }
+    },
+    {
+      "name": "not a JSON object",
+      "origin": "https://app.example.com",
+      "subject": "user-1001",
+      "request": "[1,2,3]",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_MALFORMED_REQUEST"
+      }
+    },
+    {
+      "name": "body larger than 8 KiB",
+      "origin": "https://app.example.com",
+      "subject": "user-1001",
+      "request": "{\"version\":1,\"suite\":\"P256-HKDF-SHA256-A256GCM\",\"client_id\":\"web-client-01\",\"client_public_key\":\"BACsYc8w4vjRrFQGPDNMDaZI56PVYAQ8_lncEYNTStDLqKwYpKTc4XpU5zyv1iB9_0l-YCAmXzl7JlokYx_QC4w\",\"client_nonce\":\"AjkEO1GYRR8q31zF5G3l2cYqqQoKDlQR3DnIdVzfUU0\",\"pad\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+      "expected": {
+        "ok": false,
+        "error": "DSSC_MALFORMED_REQUEST"
+      }
+    }
+  ]
+}
